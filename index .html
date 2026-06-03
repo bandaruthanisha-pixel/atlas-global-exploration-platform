@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS – Global Exploration Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ocean: #0F3D5E;
+  --sky: #A8DADC;
+  --sage: #A3B18A;
+  --cream: #F8F5F0;
+  --teal: #5F8D8A;
+  --dark: #0a1628;
+  --text: #2c3e50;
+  --light-text: #7a8c9e;
+  --white: #ffffff;
+  --gold: #c9a96e;
+  --tr: cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden;}
+
+/* CURSOR */
+.cursor{width:10px;height:10px;background:var(--gold);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transition:transform .15s var(--tr);mix-blend-mode:difference;}
+.cursor-ring{width:40px;height:40px;border:1px solid var(--gold);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform .4s var(--tr);opacity:.5;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-between;transition:all .4s;}
+nav.scrolled{background:rgba(15,61,94,.93);backdrop-filter:blur(20px);padding:1rem 4rem;}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;letter-spacing:.3em;color:#fff;text-decoration:none;}
+.nav-links{display:flex;gap:2.2rem;list-style:none;}
+.nav-links a{color:rgba(255,255,255,.8);text-decoration:none;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:500;transition:color .3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s;}
+.nav-links a:hover{color:#fff;}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;padding:.6rem 1.8rem;border-radius:2px;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .3s;}
+.nav-cta:hover{background:var(--gold);border-color:var(--gold);}
+.nav-premium-badge{background:var(--gold);color:var(--dark);padding:.3rem .8rem;border-radius:50px;font-size:.62rem;font-weight:600;letter-spacing:.1em;margin-left:.8rem;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+.hamburger span{width:24px;height:1.5px;background:#fff;display:block;transition:all .3s;}
+
+/* HERO */
+#hero{height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(10,22,40,.88),rgba(15,61,94,.72),rgba(95,141,138,.4));}
+.hero-content{position:relative;z-index:2;text-align:center;padding:0 2rem;}
+.hero-eyebrow{font-size:.72rem;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;opacity:0;animation:fadeUp 1s .3s var(--tr) forwards;}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(6rem,16vw,15rem);font-weight:300;font-style:italic;color:#fff;line-height:.85;letter-spacing:-.02em;opacity:0;animation:fadeUp 1.2s .5s var(--tr) forwards;}
+.hero-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,2.5vw,1.6rem);color:var(--sky);font-style:italic;margin:1.5rem 0 1rem;opacity:0;animation:fadeUp 1s .8s var(--tr) forwards;}
+.hero-desc{font-size:.9rem;color:rgba(255,255,255,.65);max-width:520px;margin:0 auto 2.5rem;line-height:1.8;opacity:0;animation:fadeUp 1s 1s var(--tr) forwards;}
+.hero-search{display:flex;align-items:center;background:rgba(255,255,255,.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.2);border-radius:60px;padding:.7rem .7rem .7rem 2rem;max-width:560px;margin:0 auto 2rem;opacity:0;animation:fadeUp 1s 1.2s var(--tr) forwards;transition:border-color .3s;}
+.hero-search:focus-within{border-color:var(--gold);}
+.hero-search input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:'DM Sans',sans-serif;font-size:.9rem;}
+.hero-search input::placeholder{color:rgba(255,255,255,.4);}
+.search-btn{background:var(--gold);border:none;padding:.8rem 1.8rem;border-radius:50px;color:var(--dark);font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .3s;white-space:nowrap;}
+.search-btn:hover{background:#fff;}
+.hero-btns{display:flex;gap:1.2rem;justify-content:center;opacity:0;animation:fadeUp 1s 1.4s var(--tr) forwards;}
+.btn-primary{background:var(--gold);color:var(--dark);border:none;padding:.9rem 2.5rem;border-radius:2px;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.btn-primary:hover{background:var(--sky);}
+.btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);padding:.9rem 2.5rem;border-radius:2px;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.scroll-ind{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fadeIn 1s 2s forwards;cursor:pointer;}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollP 2s infinite;}
+.scroll-txt{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5);}
+
+/* SECTION BASE */
+section{padding:8rem 4rem;}
+.s-label{font-size:.68rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;}
+.s-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:300;color:var(--ocean);line-height:1.1;margin-bottom:1.5rem;}
+.s-sub{font-size:.92rem;color:var(--light-text);max-width:560px;line-height:1.8;}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s var(--tr),transform .8s var(--tr);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* SEARCH PANEL */
+#spanel{display:none;position:fixed;top:0;right:0;width:460px;height:100vh;background:var(--cream);z-index:900;overflow-y:auto;box-shadow:-20px 0 60px rgba(0,0,0,.2);padding:6rem 3rem 3rem;transform:translateX(100%);transition:transform .5s var(--tr);}
+#spanel.open{display:block;transform:translateX(0);}
+.panel-close{position:absolute;top:1.5rem;right:2rem;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--ocean);}
+.p-name{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:300;color:var(--ocean);}
+.p-tag{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:2rem;}
+.p-img{width:100%;height:200px;object-fit:cover;border-radius:4px;margin-bottom:2rem;}
+.p-sec{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;margin-top:1.5rem;}
+.p-txt{font-size:.88rem;line-height:1.7;color:var(--text);}
+.p-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;}
+.ptag{background:var(--ocean);color:#fff;padding:.3rem .9rem;border-radius:50px;font-size:.72rem;}
+
+/* ABOUT US */
+#about{background:var(--cream);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;margin-top:4rem;}
+.about-img-wrap{position:relative;}
+.about-img-main{width:100%;height:580px;object-fit:cover;border-radius:6px;}
+.about-img-accent{position:absolute;width:220px;height:270px;object-fit:cover;border-radius:6px;bottom:-3rem;right:-3rem;border:6px solid var(--cream);box-shadow:0 20px 50px rgba(0,0,0,.18);}
+.about-badge{position:absolute;top:2rem;left:-2rem;background:var(--ocean);color:#fff;padding:1.2rem 1.5rem;border-radius:4px;text-align:center;}
+.ab-num{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;display:block;}
+.ab-label{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;opacity:.7;}
+.about-text{font-size:.95rem;color:var(--text);line-height:1.9;margin-bottom:2rem;}
+.values-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:2.5rem;}
+.val-item{display:flex;gap:.8rem;align-items:flex-start;}
+.val-dot{width:8px;height:8px;background:var(--gold);border-radius:50%;flex-shrink:0;margin-top:.45rem;}
+.val-name{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--ocean);font-weight:600;display:block;}
+.val-desc{font-size:.76rem;color:var(--light-text);}
+
+/* MILESTONES */
+.milestones{margin-top:5rem;}
+.milestone-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:3rem;}
+.milestone-card{background:#fff;border-radius:8px;padding:2rem;text-align:center;box-shadow:0 8px 30px rgba(15,61,94,.06);transition:transform .3s;}
+.milestone-card:hover{transform:translateY(-4px);}
+.ms-icon{font-size:2rem;margin-bottom:.8rem;}
+.ms-num{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;color:var(--ocean);}
+.ms-label{font-size:.72rem;color:var(--light-text);letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem;}
+
+/* SERVICES */
+#services{background:var(--ocean);position:relative;overflow:hidden;}
+#services::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1920&q=80') center/cover;opacity:.05;}
+#services .s-title{color:#fff;}
+#services .s-sub{color:rgba(255,255,255,.6);}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:4rem;position:relative;z-index:2;}
+.svc-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:2.5rem;cursor:pointer;transition:all .4s;position:relative;overflow:hidden;}
+.svc-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,.1),transparent);opacity:0;transition:opacity .4s;}
+.svc-card:hover{background:rgba(255,255,255,.09);border-color:var(--gold);transform:translateY(-6px);}
+.svc-card:hover::before{opacity:1;}
+.svc-icon{font-size:2.5rem;margin-bottom:1.5rem;display:block;}
+.svc-num{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem;}
+.svc-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#fff;margin-bottom:1rem;line-height:1.2;}
+.svc-desc{font-size:.84rem;color:rgba(255,255,255,.55);line-height:1.8;margin-bottom:1.5rem;}
+.svc-features{list-style:none;}
+.svc-features li{font-size:.78rem;color:rgba(255,255,255,.5);padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:.5rem;}
+.svc-features li::before{content:'→';color:var(--gold);font-size:.7rem;}
+.services-cta{text-align:center;margin-top:4rem;position:relative;z-index:2;}
+.services-cta p{color:rgba(255,255,255,.5);font-size:.88rem;margin-bottom:1.5rem;}
+
+/* MAP */
+#map-section{background:var(--dark);}
+#map-section .s-title{color:#fff;}
+#map-section .s-sub{color:rgba(255,255,255,.5);}
+.country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem;margin-top:4rem;}
+.country-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.country-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,169,110,.1),transparent);opacity:0;transition:opacity .3s;}
+.country-card:hover{border-color:var(--gold);transform:translateY(-4px);}
+.country-card:hover::before{opacity:1;}
+.cc-img{width:100%;height:120px;object-fit:cover;display:block;}
+.cc-info{padding:1rem 1.2rem 1.2rem;}
+.cc-flag{font-size:1.6rem;margin-bottom:.3rem;}
+.cc-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:#fff;}
+.cc-region{font-size:.68rem;color:rgba(255,255,255,.4);letter-spacing:.15em;text-transform:uppercase;}
+.cc-lock{position:absolute;top:.8rem;right:.8rem;font-size:.9rem;opacity:.5;z-index:2;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.88);z-index:2000;backdrop-filter:blur(10px);align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--cream);border-radius:8px;max-width:700px;width:90%;max-height:88vh;overflow-y:auto;position:relative;animation:mIn .4s var(--tr);}
+.modal-img{width:100%;height:260px;object-fit:cover;border-radius:8px 8px 0 0;}
+.modal-body{padding:2.5rem;}
+.modal-close{position:absolute;top:1rem;right:1rem;background:rgba(10,22,40,.6);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;}
+.modal-country{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;color:var(--ocean);}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem;}
+.mi-label{font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem;}
+.mi-val{font-size:.88rem;color:var(--text);line-height:1.6;}
+
+/* COLLECTIONS */
+#collections{background:var(--cream);}
+.coll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2rem;margin-top:4rem;}
+.coll-card{border-radius:6px;overflow:hidden;position:relative;cursor:pointer;transition:transform .4s;}
+.coll-card:hover{transform:translateY(-8px);}
+.coll-card img{width:100%;height:380px;object-fit:cover;transition:transform .6s;}
+.coll-card:hover img{transform:scale(1.05);}
+.coll-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,22,40,.92) 40%,transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:2rem;}
+.coll-num{font-size:.62rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:.5rem;}
+.coll-title{font-family:'Cormorant Garamond',serif;font-size:1.45rem;color:#fff;line-height:1.2;margin-bottom:.6rem;}
+.coll-desc{font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.6;margin-bottom:1rem;}
+.btn-read{display:inline-block;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;padding:.5rem 1.4rem;border-radius:2px;font-size:.68rem;font-family:'DM Sans',sans-serif;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.btn-read:hover{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+
+/* GALLERY */
+#gallery{background:var(--dark);}
+#gallery .s-title{color:#fff;}
+#gallery .s-sub{color:rgba(255,255,255,.5);}
+.g-tabs{display:flex;flex-wrap:wrap;gap:.8rem;margin:3rem 0 2.5rem;}
+.gtab{background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);padding:.5rem 1.4rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.gtab.active,.gtab:hover{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+.masonry{columns:4;column-gap:1.2rem;}
+.m-item{break-inside:avoid;margin-bottom:1.2rem;position:relative;overflow:hidden;border-radius:4px;cursor:pointer;}
+.m-item img{width:100%;display:block;transition:transform .5s;}
+.m-item:hover img{transform:scale(1.06);}
+.m-cap{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,22,40,.85),transparent 60%);opacity:0;transition:opacity .3s;display:flex;flex-direction:column;justify-content:flex-end;padding:1.2rem;}
+.m-item:hover .m-cap{opacity:1;}
+.m-cap-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:#fff;}
+.m-cap-tag{font-size:.62rem;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;}
+
+/* JOURNAL */
+#journal{background:var(--cream);}
+.j-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:3rem;margin-top:4rem;}
+.j-feat{cursor:pointer;transition:transform .4s;}
+.j-feat:hover{transform:translateY(-6px);}
+.j-feat img{width:100%;height:460px;object-fit:cover;border-radius:6px;transition:transform .5s;}
+.j-feat:hover img{transform:scale(1.03);}
+.j-feat-body{padding:2rem 0;}
+.j-cat{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem;}
+.j-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--ocean);line-height:1.2;margin-bottom:.8rem;}
+.j-meta{font-size:.72rem;color:var(--light-text);margin-bottom:.8rem;}
+.j-excerpt{font-size:.86rem;color:var(--text);line-height:1.8;}
+.j-side{display:flex;flex-direction:column;gap:2rem;}
+.j-small{display:grid;grid-template-columns:130px 1fr;gap:1.2rem;cursor:pointer;transition:transform .3s;}
+.j-small:hover{transform:translateX(6px);}
+.j-small img{width:130px;height:88px;object-fit:cover;border-radius:4px;}
+.js-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--ocean);line-height:1.3;margin-bottom:.3rem;}
+.js-meta{font-size:.7rem;color:var(--light-text);}
+
+/* COMMUNITY */
+#community{background:#f0ece5;}
+.comm-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:6rem;margin-top:4rem;align-items:start;}
+.comm-form{background:#fff;border-radius:8px;padding:3rem;box-shadow:0 20px 60px rgba(15,61,94,.07);}
+.f-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--ocean);margin-bottom:2rem;}
+.f-group{margin-bottom:1.4rem;}
+.f-label{display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light-text);margin-bottom:.5rem;}
+.f-input,.f-select,.f-textarea{width:100%;border:1px solid rgba(15,61,94,.15);border-radius:3px;padding:.8rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);background:transparent;outline:none;transition:border-color .3s;}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--ocean);}
+.f-textarea{height:110px;resize:none;}
+.btn-sub{width:100%;background:var(--ocean);color:#fff;border:none;padding:1rem;border-radius:3px;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.btn-sub:hover{background:var(--teal);}
+.comm-cards{display:flex;flex-direction:column;gap:1.5rem;}
+.cc-card{background:#fff;border-radius:6px;overflow:hidden;display:flex;transition:transform .3s,box-shadow .3s;}
+.cc-card:hover{transform:translateX(6px);box-shadow:0 10px 40px rgba(15,61,94,.1);}
+.cc-card img{width:120px;height:100px;object-fit:cover;flex-shrink:0;}
+.cc-body{padding:1.2rem;}
+.cc-author{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem;}
+.cc-card-title{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--ocean);line-height:1.3;}
+
+/* PEACE */
+#peace{background:linear-gradient(135deg,var(--ocean),#1a5276);position:relative;overflow:hidden;text-align:center;}
+#peace::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1516912481808-3406841bd33c?auto=format&fit=crop&w=1920&q=80') center/cover;opacity:.07;}
+#peace .s-title{color:#fff;}
+.peace-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,3vw,2.2rem);color:rgba(255,255,255,.85);font-style:italic;max-width:800px;margin:0 auto 4rem;line-height:1.5;position:relative;z-index:2;}
+.peace-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem;position:relative;z-index:2;}
+.pc{background:rgba(255,255,255,.06);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:2rem;transition:all .3s;}
+.pc:hover{background:rgba(255,255,255,.1);transform:translateY(-4px);}
+.pc-emoji{font-size:2rem;margin-bottom:1rem;}
+.pc-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:#fff;margin-bottom:.5rem;}
+.pc-text{font-size:.8rem;color:rgba(255,255,255,.55);line-height:1.7;}
+
+/* DISCOVERY */
+#discovery{background:var(--cream);text-align:center;}
+.disco-btn{background:var(--ocean);color:#fff;border:none;padding:1.3rem 4rem;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;transition:all .4s;margin:3rem auto 4rem;display:inline-flex;align-items:center;gap:.8rem;position:relative;overflow:hidden;}
+.disco-btn:hover{background:var(--teal);transform:scale(1.03);}
+.disco-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,255,255,.1),transparent);transform:translateX(-100%);transition:transform .5s;}
+.disco-btn:hover::before{transform:translateX(100%);}
+.disco-result{display:none;max-width:700px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 30px 80px rgba(15,61,94,.12);animation:mIn .4s var(--tr);}
+.disco-result.show{display:block;}
+.disco-img{width:100%;height:280px;object-fit:cover;}
+.disco-body{padding:2.5rem;}
+.disco-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem;}
+.di-label{font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem;}
+.di-val{font-size:.88rem;color:var(--text);}
+
+/* FACTS */
+#facts{background:var(--dark);text-align:center;}
+#facts .s-title{color:#fff;}
+.fact-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:1.2rem 3rem;border-radius:3px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s;margin:3rem auto;display:block;}
+.fact-btn:hover{background:var(--gold);color:var(--dark);}
+.fact-display{max-width:700px;margin:0 auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:3rem;min-height:150px;display:flex;align-items:center;justify-content:center;}
+.fact-text{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-style:italic;color:#fff;line-height:1.4;animation:fadeIn .5s;}
+
+/* MOOD */
+#mood{background:var(--cream);}
+.mood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:4rem;}
+.mood-card{border-radius:6px;overflow:hidden;position:relative;height:280px;cursor:pointer;transition:transform .4s;}
+.mood-card:hover{transform:scale(1.03);}
+.mood-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+.mood-card:hover img{transform:scale(1.08);}
+.mood-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,61,94,.72),rgba(95,141,138,.4));display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .3s;}
+.mood-card:hover .mood-overlay{background:linear-gradient(135deg,rgba(15,61,94,.85),rgba(95,141,138,.6));}
+.mood-icon{font-size:2.4rem;margin-bottom:.6rem;}
+.mood-label{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:#fff;font-weight:300;}
+.mood-sub{font-size:.7rem;color:rgba(255,255,255,.6);letter-spacing:.15em;}
+
+/* COLOR */
+#colors{background:var(--dark);}
+#colors .s-title{color:#fff;}
+#colors .s-sub{color:rgba(255,255,255,.5);}
+.color-grid{display:flex;gap:.8rem;margin-top:4rem;overflow-x:auto;padding-bottom:1rem;}
+.cw{flex:0 0 200px;height:380px;border-radius:6px;overflow:hidden;position:relative;cursor:pointer;transition:flex .5s var(--tr);}
+.cw:hover{flex:0 0 340px;}
+.cw img{width:100%;height:100%;object-fit:cover;filter:saturate(.7);transition:filter .4s;}
+.cw:hover img{filter:saturate(1);}
+.cw-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:2rem;background:linear-gradient(to top,rgba(10,22,40,.8) 30%,transparent);}
+.cw-name{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#fff;writing-mode:vertical-rl;transition:writing-mode .1s;}
+.cw:hover .cw-name{writing-mode:horizontal-tb;font-size:1.6rem;}
+.cw-sub{font-size:.62rem;color:var(--gold);letter-spacing:.2em;margin-top:.4rem;opacity:0;transition:opacity .3s .1s;}
+.cw:hover .cw-sub{opacity:1;}
+
+/* PRICING */
+#pricing{background:linear-gradient(135deg,#0d2b42,var(--ocean));position:relative;overflow:hidden;}
+#pricing::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 80%,rgba(201,169,110,.08),transparent 60%),radial-gradient(circle at 80% 20%,rgba(168,218,220,.06),transparent 60%);}
+#pricing .s-title{color:#fff;}
+#pricing .s-sub{color:rgba(255,255,255,.55);}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:4rem;position:relative;z-index:2;}
+.price-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:2.5rem;text-align:center;transition:all .4s;position:relative;}
+.price-card:hover{transform:translateY(-6px);border-color:rgba(201,169,110,.3);}
+.price-card.featured{background:rgba(255,255,255,.09);border-color:var(--gold);transform:scale(1.03);}
+.price-card.featured:hover{transform:scale(1.03) translateY(-6px);}
+.price-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--dark);padding:.3rem 1.2rem;border-radius:50px;font-size:.62rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;}
+.price-name{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:#fff;margin-bottom:.5rem;margin-top:.5rem;}
+.price-amount{font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:300;color:var(--gold);line-height:1;}
+.price-period{font-size:.75rem;color:rgba(255,255,255,.4);margin-bottom:2rem;}
+.price-features{list-style:none;text-align:left;margin-bottom:2rem;}
+.price-features li{font-size:.82rem;color:rgba(255,255,255,.6);padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:.6rem;}
+.price-features li::before{content:'✓';color:var(--gold);font-size:.8rem;font-weight:700;}
+.price-features li.disabled{opacity:.35;}
+.price-features li.disabled::before{content:'✗';color:rgba(255,255,255,.3);}
+.btn-price{width:100%;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;padding:.9rem;border-radius:3px;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.btn-price:hover{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+.price-card.featured .btn-price{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+.price-card.featured .btn-price:hover{background:#fff;border-color:#fff;}
+
+/* PAYWALL MODAL */
+.paywall-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.92);z-index:3000;backdrop-filter:blur(14px);align-items:center;justify-content:center;flex-direction:column;}
+.paywall-overlay.open{display:flex;}
+.paywall-box{background:var(--cream);border-radius:12px;max-width:520px;width:92%;padding:3rem;text-align:center;animation:mIn .4s var(--tr);position:relative;}
+.paywall-close{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--light-text);}
+.paywall-icon{font-size:3rem;margin-bottom:1rem;}
+.paywall-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--ocean);margin-bottom:.5rem;}
+.paywall-desc{font-size:.88rem;color:var(--light-text);line-height:1.7;margin-bottom:2rem;}
+.paywall-plans{display:flex;flex-direction:column;gap:.8rem;margin-bottom:1.5rem;}
+.pw-plan{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid rgba(15,61,94,.1);border-radius:6px;padding:1rem 1.5rem;cursor:pointer;transition:all .3s;}
+.pw-plan:hover,.pw-plan.selected{border-color:var(--gold);background:rgba(201,169,110,.06);}
+.pw-plan-left{text-align:left;}
+.pw-plan-name{font-weight:600;font-size:.88rem;color:var(--ocean);}
+.pw-plan-detail{font-size:.72rem;color:var(--light-text);}
+.pw-plan-price{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;color:var(--gold);}
+.btn-upgrade{width:100%;background:var(--ocean);color:#fff;border:none;padding:1.1rem;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.btn-upgrade:hover{background:var(--teal);}
+.paywall-note{font-size:.72rem;color:var(--light-text);margin-top:1rem;}
+.free-counter{position:fixed;bottom:2rem;right:2rem;background:var(--ocean);color:#fff;padding:.8rem 1.4rem;border-radius:8px;font-size:.78rem;z-index:800;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;align-items:center;gap:.6rem;transition:all .3s;}
+.free-counter.premium{background:var(--gold);color:var(--dark);}
+.fc-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.free-counter.premium .fc-dot{background:var(--dark);}
+
+/* TOAST */
+.toast{position:fixed;top:5rem;right:2rem;background:#fff;border-left:4px solid var(--gold);border-radius:4px;padding:1rem 1.5rem;box-shadow:0 10px 40px rgba(0,0,0,.15);z-index:3100;transform:translateX(120%);transition:transform .4s var(--tr);max-width:350px;}
+.toast.show{transform:translateX(0);}
+.toast-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--ocean);margin-bottom:.3rem;}
+.toast-msg{font-size:.78rem;color:var(--light-text);line-height:1.5;}
+
+/* MOOD RESULTS */
+.mood-results{display:none;margin-top:3rem;animation:fadeUp .5s var(--tr);}
+.mood-results.show{display:block;}
+.mood-results-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--ocean);margin-bottom:1.5rem;}
+.mood-dest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;}
+.mood-dest{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 8px 30px rgba(15,61,94,.07);transition:transform .3s;cursor:pointer;}
+.mood-dest:hover{transform:translateY(-4px);}
+.mood-dest img{width:100%;height:180px;object-fit:cover;}
+.mood-dest-body{padding:1.5rem;}
+.mood-dest-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--ocean);margin-bottom:.3rem;}
+.mood-dest-desc{font-size:.78rem;color:var(--light-text);line-height:1.6;}
+
+/* CONTACT */
+#contact{background:var(--ocean);}
+#contact .s-title{color:#fff;}
+.contact-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:6rem;margin-top:4rem;}
+.contact-info p{color:rgba(255,255,255,.6);font-size:.9rem;line-height:1.8;margin-bottom:2.5rem;}
+.contact-socials{display:flex;gap:.8rem;flex-wrap:wrap;}
+.soc-link{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.7);padding:.6rem 1.2rem;border-radius:3px;font-size:.72rem;letter-spacing:.1em;text-decoration:none;transition:all .3s;}
+.soc-link:hover{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+.contact-form .f-input,.contact-form .f-textarea{border-color:rgba(255,255,255,.15);color:#fff;background:rgba(255,255,255,.05);}
+.contact-form .f-input:focus,.contact-form .f-textarea:focus{border-color:var(--gold);}
+.contact-form .f-label{color:rgba(255,255,255,.5);}
+.nl-row{display:flex;gap:.5rem;margin-top:1.5rem;}
+.nl-row input{flex:1;padding:.8rem 1rem;border:1px solid rgba(255,255,255,.15);border-radius:3px;background:rgba(255,255,255,.05);color:#fff;font-family:'DM Sans',sans-serif;font-size:.84rem;outline:none;}
+.nl-row input::placeholder{color:rgba(255,255,255,.3);}
+.nl-row button{background:var(--gold);border:none;padding:.8rem 1.5rem;border-radius:3px;color:var(--dark);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.1em;cursor:pointer;white-space:nowrap;}
+
+/* FOOTER */
+footer{background:var(--dark);padding:5rem 4rem 2rem;border-top:1px solid rgba(255,255,255,.05);}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:4rem;margin-bottom:4rem;}
+.f-logo{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;font-style:italic;color:#fff;margin-bottom:1rem;}
+.f-tagline{font-size:.8rem;color:rgba(255,255,255,.4);line-height:1.7;max-width:260px;margin-bottom:2rem;}
+.fc-title{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;}
+.fc-links{list-style:none;display:flex;flex-direction:column;gap:.7rem;}
+.fc-links a{color:rgba(255,255,255,.45);text-decoration:none;font-size:.83rem;transition:color .3s;}
+.fc-links a:hover{color:#fff;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.06);padding-top:2rem;display:flex;align-items:center;justify-content:space-between;}
+.f-copy{font-size:.72rem;color:rgba(255,255,255,.3);}
+
+/* MOBILE MENU */
+.mob-menu{display:none;position:fixed;inset:0;background:var(--ocean);z-index:1100;flex-direction:column;align-items:center;justify-content:center;gap:2rem;}
+.mob-menu.open{display:flex;}
+.mob-menu a{font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:#fff;text-decoration:none;font-weight:300;font-style:italic;transition:color .3s;}
+.mob-menu a:hover{color:var(--gold);}
+.mob-close{position:absolute;top:2rem;right:2rem;background:none;border:none;color:#fff;font-size:2rem;cursor:pointer;}
+
+/* GALLERY LIGHTBOX */
+.lightbox-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.95);z-index:2500;align-items:center;justify-content:center;cursor:pointer;}
+.lightbox-overlay.open{display:flex;}
+.lightbox-overlay img{max-width:90vw;max-height:85vh;object-fit:contain;border-radius:6px;animation:mIn .3s var(--tr);}
+.lightbox-cap{position:fixed;bottom:3rem;left:50%;transform:translateX(-50%);text-align:center;z-index:2501;}
+.lightbox-cap-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#fff;}
+.lightbox-cap-tag{font-size:.68rem;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;}
+.lightbox-close{position:fixed;top:2rem;right:2rem;background:rgba(255,255,255,.1);border:none;color:#fff;width:44px;height:44px;border-radius:50%;font-size:1.2rem;cursor:pointer;z-index:2502;display:flex;align-items:center;justify-content:center;transition:background .3s;}
+.lightbox-close:hover{background:rgba(255,255,255,.2);}
+
+/* COLLECTION MODAL */
+.coll-modal-body{padding:2.5rem;}
+.coll-modal-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--ocean);margin-bottom:1rem;}
+.coll-modal-desc{font-size:.92rem;color:var(--text);line-height:1.8;margin-bottom:2rem;}
+.coll-item-list{display:flex;flex-direction:column;gap:1rem;}
+.coll-item{display:flex;gap:1rem;align-items:center;padding:1rem;background:rgba(15,61,94,.03);border-radius:6px;transition:background .3s;}
+.coll-item:hover{background:rgba(15,61,94,.07);}
+.coll-item-num{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold);font-weight:300;min-width:30px;}
+.coll-item-name{font-size:.88rem;color:var(--ocean);font-weight:500;}
+.coll-item-loc{font-size:.72rem;color:var(--light-text);}
+
+/* KEYFRAMES */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes scrollP{0%,100%{opacity:.4;}50%{opacity:1;}}
+@keyframes mIn{from{opacity:0;transform:scale(.92) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.floating{animation:float 6s ease-in-out infinite;}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  nav{padding:1.5rem 2rem;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  section{padding:6rem 2.5rem;}
+  .about-grid,.contact-layout,.comm-layout,.j-grid{grid-template-columns:1fr;gap:3rem;}
+  .about-img-accent{display:none;}
+  .services-grid{grid-template-columns:1fr 1fr;}
+  .milestone-grid{grid-template-columns:1fr 1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .masonry{columns:2;}
+  .mood-grid{grid-template-columns:1fr 1fr;}
+  .pricing-grid{grid-template-columns:1fr;}
+  .price-card.featured{transform:none;}
+}
+@media(max-width:768px){
+  .hero-title{font-size:clamp(4.5rem,20vw,8rem);}
+  .services-grid{grid-template-columns:1fr;}
+  .masonry{columns:2;}
+  .modal-grid{grid-template-columns:1fr;}
+  .country-grid{grid-template-columns:repeat(2,1fr);}
+  #spanel{width:100%;}
+  .disco-grid{grid-template-columns:1fr;}
+  .free-counter{bottom:1rem;right:1rem;font-size:.72rem;padding:.6rem 1rem;}
+}
+@media(max-width:480px){
+  section{padding:5rem 1.5rem;}
+  .masonry{columns:1;}
+  .mood-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .milestone-grid{grid-template-columns:1fr 1fr;}
+  .color-grid{gap:.5rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">ATLAS</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#map-section">Explore</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#journal">Journal</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;">
+    <button class="nav-cta" onclick="scroll2('discovery')">Explore Now</button>
+    <span class="nav-premium-badge" id="navBadge" style="display:none;">PREMIUM</span>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <button class="mob-close" onclick="closeMob()">✕</button>
+  <a href="#about" onclick="closeMob()">About</a>
+  <a href="#services" onclick="closeMob()">Services</a>
+  <a href="#map-section" onclick="closeMob()">Explore</a>
+  <a href="#gallery" onclick="closeMob()">Gallery</a>
+  <a href="#journal" onclick="closeMob()">Journal</a>
+  <a href="#pricing" onclick="closeMob()">Pricing</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+</div>
+
+<!-- SEARCH PANEL -->
+<div id="spanel">
+  <button class="panel-close" onclick="closePanel()">✕</button>
+  <div id="panel-content"></div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">The World Awaits You</p>
+    <h1 class="hero-title">ATLAS</h1>
+    <p class="hero-tagline">Explore Places. Cultures. Stories. Humanity.</p>
+    <p class="hero-desc">Discover countries, traditions, careers, foods, hidden gems, and human experiences from around the world.</p>
+    <div class="hero-search">
+      <input type="text" id="heroSearch" placeholder="Search a country… try Japan, Italy, India, Brazil…">
+      <button class="search-btn" onclick="doSearch()">Search</button>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="scroll2('about')">Discover ATLAS</button>
+      <button class="btn-outline" onclick="scroll2('journal')">Read Stories</button>
+    </div>
+  </div>
+  <div class="scroll-ind" onclick="scroll2('about')">
+    <div class="scroll-line"></div>
+    <span class="scroll-txt">Scroll</span>
+  </div>
+</section>
+
+<!-- ABOUT US -->
+<section id="about">
+  <div class="reveal">
+    <p class="s-label">Who We Are</p>
+    <h2 class="s-title">Bridging the World,<br>One Story at a Time</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-img-wrap reveal">
+      <img class="about-img-main" src="https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=800&q=80" alt="World exploration" loading="lazy">
+      <img class="about-img-accent floating" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Explorer" loading="lazy">
+      <div class="about-badge">
+        <span class="ab-num">195+</span>
+        <span class="ab-label">Countries</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <p class="about-text">ATLAS was born from a single belief: that every culture, every tradition, and every human story deserves to be discovered, celebrated, and shared. We are not a travel agency — we are a global knowledge platform for curiosity, empathy, and exploration.</p>
+      <p class="about-text">From the bustling souks of Marrakech to the silent fjords of Norway, from ancient rice ceremonies in Bali to the jazz heritage of New Orleans — ATLAS exists to make the world's richness accessible to every curious mind on the planet.</p>
+      <p class="about-text">Our mission is to inspire global understanding through knowledge, storytelling, and human connection. Because the more we understand each other, the more peaceful our world becomes.</p>
+      <div class="values-grid">
+        <div class="val-item"><div class="val-dot"></div><div><span class="val-name">Exploration</span><span class="val-desc">Going beyond the obvious</span></div></div>
+        <div class="val-item"><div class="val-dot"></div><div><span class="val-name">Education</span><span class="val-desc">Knowledge that opens minds</span></div></div>
+        <div class="val-item"><div class="val-dot"></div><div><span class="val-name">Respect</span><span class="val-desc">Honoring every culture</span></div></div>
+        <div class="val-item"><div class="val-dot"></div><div><span class="val-name">Diversity</span><span class="val-desc">Strength in our differences</span></div></div>
+        <div class="val-item"><div class="val-dot"></div><div><span class="val-name">Culture</span><span class="val-desc">The soul of humanity</span></div></div>
+        <div class="val-item"><div class="val-dot"></div><div><span class="val-name">Humanity</span><span class="val-desc">We are one family</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MILESTONES (replaces fake team) -->
+  <div class="milestones reveal">
+    <p class="s-label">Our Journey So Far</p>
+    <h3 class="s-title" style="font-size:clamp(1.8rem,3.5vw,2.8rem);">Built for Explorers</h3>
+    <div class="milestone-grid" id="milestoneGrid"></div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="reveal">
+    <p class="s-label" style="color:var(--gold);">What We Offer</p>
+    <h2 class="s-title">Our Services</h2>
+    <p class="s-sub">Everything you need to explore, learn, and connect with the world — all in one platform.</p>
+  </div>
+  <div class="services-grid reveal" id="servicesGrid"></div>
+  <div class="services-cta reveal">
+    <p>Ready to start your global journey?</p>
+    <button class="btn-primary" onclick="scroll2('map-section')">Start Exploring →</button>
+  </div>
+</section>
+
+<!-- MAP / EXPLORE -->
+<section id="map-section">
+  <div class="reveal">
+    <p class="s-label">Interactive World</p>
+    <h2 class="s-title">Explore Every Corner<br>of Our Planet</h2>
+    <p class="s-sub">Click on any country to dive deep into its culture, language, food, and hidden stories.</p>
+  </div>
+  <div class="country-grid reveal" id="countryGrid"></div>
+</section>
+
+<!-- COLLECTIONS -->
+<section id="collections" style="background:var(--cream);">
+  <div class="reveal">
+    <p class="s-label">Curated For You</p>
+    <h2 class="s-title">Featured Collections</h2>
+    <p class="s-sub">Hand-picked explorations across destinations, careers, and human traditions.</p>
+  </div>
+  <div class="coll-grid reveal" id="collGrid"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="reveal">
+    <p class="s-label">Visual Stories</p>
+    <h2 class="s-title">Experience Gallery</h2>
+    <p class="s-sub">A window into the world's most breathtaking moments and wonders.</p>
+  </div>
+  <div class="g-tabs reveal" id="gTabs"></div>
+  <div class="masonry reveal" id="masonryGrid"></div>
+</section>
+
+<!-- JOURNAL -->
+<section id="journal">
+  <div class="reveal">
+    <p class="s-label">Stories & Insights</p>
+    <h2 class="s-title">Explorer's Journal</h2>
+    <p class="s-sub">Immersive narratives written by explorers, photographers, and storytellers.</p>
+  </div>
+  <div class="j-grid reveal" id="journalGrid"></div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="reveal">
+    <p class="s-label">Your Stories Matter</p>
+    <h2 class="s-title">Community Discoveries</h2>
+    <p class="s-sub">Share what you've found. Inspire the next explorer.</p>
+  </div>
+  <div class="comm-layout reveal">
+    <div class="comm-form">
+      <h3 class="f-title">Share Your Discovery</h3>
+      <div class="f-group"><label class="f-label">Your Name</label><input type="text" class="f-input" placeholder="e.g. Priya Sharma"></div>
+      <div class="f-group"><label class="f-label">Discovery Type</label><select class="f-select"><option>Place</option><option>Food</option><option>Tradition</option><option>Story</option><option>Experience</option></select></div>
+      <div class="f-group"><label class="f-label">Location</label><input type="text" class="f-input" placeholder="City, Country"></div>
+      <div class="f-group"><label class="f-label">Your Story</label><textarea class="f-textarea" placeholder="Tell us what makes it special..."></textarea></div>
+      <button class="btn-sub" id="submitDiscoveryBtn">Submit Discovery</button>
+    </div>
+    <div class="comm-cards" id="commCards"></div>
+  </div>
+</section>
+
+<!-- PEACE WALL -->
+<section id="peace">
+  <div class="reveal">
+    <p class="s-label">One World</p>
+    <h2 class="s-title">One World, Many Stories</h2>
+    <p class="peace-quote">"The real voyage of discovery consists not in seeking new landscapes, but in having new eyes."</p>
+  </div>
+  <div class="peace-cards reveal" id="peaceCards"></div>
+</section>
+
+<!-- DISCOVERY -->
+<section id="discovery" style="text-align:center;">
+  <div class="reveal">
+    <p class="s-label">Surprise Yourself</p>
+    <h2 class="s-title">Random Discovery</h2>
+    <p class="s-sub" style="margin:0 auto;">Let the world surprise you. Every click reveals something extraordinary.</p>
+  </div>
+  <button class="disco-btn" onclick="randomDiscover()">🎲 Discover Something New</button>
+  <div class="disco-result" id="discoResult"></div>
+</section>
+
+<!-- FACTS -->
+<section id="facts">
+  <div class="reveal">
+    <p class="s-label">Did You Know?</p>
+    <h2 class="s-title">World Fact Generator</h2>
+  </div>
+  <button class="fact-btn" onclick="showFact()">✨ Tell Me Something Amazing</button>
+  <div class="fact-display"><p class="fact-text" id="factText">Click the button above to reveal an amazing world fact...</p></div>
+</section>
+
+<!-- MOOD -->
+<section id="mood">
+  <div class="reveal">
+    <p class="s-label">Find Your Journey</p>
+    <h2 class="s-title">Explore By Mood</h2>
+    <p class="s-sub">What kind of experience are you craving today?</p>
+  </div>
+  <div class="mood-grid reveal" id="moodGrid"></div>
+  <div class="mood-results" id="moodResults"></div>
+</section>
+
+<!-- COLOR WORLDS -->
+<section id="colors">
+  <div class="reveal">
+    <p class="s-label">Visual Atlas</p>
+    <h2 class="s-title">Explore By Color</h2>
+    <p class="s-sub">Experience our planet through its most defining hues.</p>
+  </div>
+  <div class="color-grid reveal" id="colorGrid"></div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="reveal">
+    <p class="s-label" style="color:var(--gold);">Go Premium</p>
+    <h2 class="s-title">Unlock the Entire World</h2>
+    <p class="s-sub">Free users can explore 2 destinations. Upgrade for unlimited access to every country, collection, and story on ATLAS.</p>
+  </div>
+  <div class="pricing-grid reveal" id="pricingGrid"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <p class="s-label" style="color:var(--gold);">Get In Touch</p>
+    <h2 class="s-title">Let's Connect</h2>
+  </div>
+  <div class="contact-layout reveal">
+    <div class="contact-info">
+      <p>Have a story to share? A collaboration idea? Or simply want to say hello from your corner of the world — we'd love to hear from you.</p>
+      <p style="margin-top:-1rem;">ATLAS is built on community. Every voice matters. Every story enriches us all.</p>
+      <div class="contact-socials">
+        <a href="#" class="soc-link">🐦 Twitter</a>
+        <a href="#" class="soc-link">📸 Instagram</a>
+        <a href="#" class="soc-link">📘 Facebook</a>
+        <a href="#" class="soc-link">🎥 YouTube</a>
+        <a href="#" class="soc-link">💼 LinkedIn</a>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="f-group"><label class="f-label">Your Name</label><input type="text" class="f-input" placeholder="Full name"></div>
+      <div class="f-group"><label class="f-label">Email Address</label><input type="email" class="f-input" placeholder="you@example.com"></div>
+      <div class="f-group"><label class="f-label">Subject</label><input type="text" class="f-input" placeholder="What's this about?"></div>
+      <div class="f-group"><label class="f-label">Message</label><textarea class="f-textarea" placeholder="Your message..." style="height:130px;resize:none;"></textarea></div>
+      <button class="btn-sub" id="sendMsgBtn">Send Message</button>
+      <div class="nl-row" style="margin-top:1.5rem;">
+        <input type="email" id="nlEmail" placeholder="Subscribe to newsletter — your@email.com">
+        <button id="nlBtn">Subscribe</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="f-logo">ATLAS</div>
+      <p class="f-tagline">A global exploration platform for curious minds and open hearts. Discover the world, one story at a time.</p>
+      <div class="contact-socials">
+        <a href="#" class="soc-link">🐦</a>
+        <a href="#" class="soc-link">📸</a>
+        <a href="#" class="soc-link">🎥</a>
+      </div>
+    </div>
+    <div><div class="fc-title">Platform</div><ul class="fc-links"><li><a href="#about">About Us</a></li><li><a href="#services">Services</a></li><li><a href="#map-section">World Map</a></li><li><a href="#mood">By Mood</a></li><li><a href="#colors">By Color</a></li></ul></div>
+    <div><div class="fc-title">Discover</div><ul class="fc-links"><li><a href="#gallery">Gallery</a></li><li><a href="#facts">World Facts</a></li><li><a href="#peace">Peace Wall</a></li><li><a href="#discovery">Random</a></li><li><a href="#collections">Collections</a></li></ul></div>
+    <div><div class="fc-title">Journal</div><ul class="fc-links"><li><a href="#journal">Stories</a></li><li><a href="#community">Community</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Careers</a></li><li><a href="#">Press</a></li></ul></div>
+    <div><div class="fc-title">Legal</div><ul class="fc-links"><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Cookie Policy</a></li><li><a href="#">Refund Policy</a></li><li><a href="#contact">Support</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span class="f-copy">© 2026 ATLAS Global Exploration Platform. All rights reserved.</span>
+    <span class="f-copy">Made with ❤️ for the world</span>
+  </div>
+</footer>
+
+<!-- COUNTRY MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="cModal">
+    <img class="modal-img" id="mImg" src="" alt="">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- GALLERY LIGHTBOX -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-cap">
+    <div class="lightbox-cap-tag" id="lbTag"></div>
+    <div class="lightbox-cap-title" id="lbTitle"></div>
+  </div>
+</div>
+
+<!-- PAYWALL MODAL -->
+<div class="paywall-overlay" id="paywallOverlay">
+  <div class="paywall-box" id="paywallBox">
+    <button class="paywall-close" onclick="closePaywall()">✕</button>
+
+    <!-- STEP 1: Plan Selection -->
+    <div id="pwStep1">
+      <div class="paywall-icon">🌍</div>
+      <div class="paywall-title">You've Used Your Free Explorations</div>
+      <div class="paywall-desc">You've explored 2 destinations for free. Upgrade to ATLAS Premium to unlock unlimited countries, collections, mood explorations, and the full search engine.</div>
+      <div class="paywall-plans">
+        <div class="pw-plan" onclick="selectPlan(this,0)">
+          <div class="pw-plan-left"><div class="pw-plan-name">Starter</div><div class="pw-plan-detail">Billed monthly</div></div>
+          <div class="pw-plan-price">₹99<span style="font-size:.7rem;color:var(--light-text);">/mo</span></div>
+        </div>
+        <div class="pw-plan selected" onclick="selectPlan(this,1)">
+          <div class="pw-plan-left"><div class="pw-plan-name">Explorer</div><div class="pw-plan-detail">Most popular · Billed monthly</div></div>
+          <div class="pw-plan-price">₹199<span style="font-size:.7rem;color:var(--light-text);">/mo</span></div>
+        </div>
+        <div class="pw-plan" onclick="selectPlan(this,2)">
+          <div class="pw-plan-left"><div class="pw-plan-name">Voyager</div><div class="pw-plan-detail">Best value · Billed annually</div></div>
+          <div class="pw-plan-price">₹999<span style="font-size:.7rem;color:var(--light-text);">/yr</span></div>
+        </div>
+      </div>
+      <button class="btn-upgrade" onclick="goToPayment()">Continue to Payment →</button>
+      <div class="paywall-note">Cancel anytime · Secure payment · 7-day money-back guarantee</div>
+    </div>
+
+    <!-- STEP 2: Payment -->
+    <div id="pwStep2" style="display:none;">
+      <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem;cursor:pointer;" onclick="backToPlans()">
+        <span style="font-size:1.2rem;">←</span>
+        <span style="font-size:.78rem;color:var(--light-text);letter-spacing:.1em;text-transform:uppercase;">Back to plans</span>
+      </div>
+      <div class="paywall-title" style="font-size:1.6rem;">Complete Your Payment</div>
+      <div id="paymentSummary" style="background:rgba(15,61,94,.04);border-radius:6px;padding:1rem 1.2rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:600;font-size:.88rem;color:var(--ocean);" id="payPlanName">Explorer</div><div style="font-size:.72rem;color:var(--light-text);" id="payPlanDetail">Billed monthly</div></div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--gold);" id="payPlanPrice">₹199/mo</div>
+      </div>
+
+      <!-- Payment Method Tabs -->
+      <div style="display:flex;gap:0;margin-bottom:1.5rem;border:1px solid rgba(15,61,94,.12);border-radius:6px;overflow:hidden;">
+        <button onclick="switchPayMethod('card')" id="pmCard" style="flex:1;padding:.7rem;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;border:none;cursor:pointer;background:var(--ocean);color:#fff;transition:all .2s;">💳 Credit / Debit Card</button>
+        <button onclick="switchPayMethod('paypal')" id="pmPaypal" style="flex:1;padding:.7rem;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;border:none;cursor:pointer;background:#fff;color:var(--text);transition:all .2s;border-left:1px solid rgba(15,61,94,.08);">🅿️ PayPal</button>
+        <button onclick="switchPayMethod('upi')" id="pmUpi" style="flex:1;padding:.7rem;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;border:none;cursor:pointer;background:#fff;color:var(--text);transition:all .2s;border-left:1px solid rgba(15,61,94,.08);">📱 UPI</button>
+      </div>
+
+      <!-- CARD FORM -->
+      <div id="payFormCard">
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light-text);margin-bottom:.4rem;">Email Address</label>
+          <input type="email" id="payEmail" placeholder="your@email.com" style="width:100%;border:1px solid rgba(15,61,94,.15);border-radius:4px;padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);outline:none;transition:border-color .3s;background:#fff;" onfocus="this.style.borderColor='var(--ocean)'" onblur="this.style.borderColor='rgba(15,61,94,.15)'">
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light-text);margin-bottom:.4rem;">Card Number</label>
+          <div style="position:relative;">
+            <input type="text" id="payCard" placeholder="1234 5678 9012 3456" maxlength="19" style="width:100%;border:1px solid rgba(15,61,94,.15);border-radius:4px;padding:.75rem 1rem;padding-right:3.5rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);outline:none;transition:border-color .3s;background:#fff;letter-spacing:.05em;" onfocus="this.style.borderColor='var(--ocean)'" onblur="this.style.borderColor='rgba(15,61,94,.15)'" oninput="formatCard(this)">
+            <div id="cardBrandIcon" style="position:absolute;right:.8rem;top:50%;transform:translateY(-50%);font-size:1.2rem;opacity:.5;">💳</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+          <div>
+            <label style="display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light-text);margin-bottom:.4rem;">Expiry</label>
+            <input type="text" id="payExpiry" placeholder="MM / YY" maxlength="7" style="width:100%;border:1px solid rgba(15,61,94,.15);border-radius:4px;padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);outline:none;transition:border-color .3s;background:#fff;" onfocus="this.style.borderColor='var(--ocean)'" onblur="this.style.borderColor='rgba(15,61,94,.15)'" oninput="formatExpiry(this)">
+          </div>
+          <div>
+            <label style="display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light-text);margin-bottom:.4rem;">CVV</label>
+            <input type="password" id="payCVV" placeholder="•••" maxlength="4" style="width:100%;border:1px solid rgba(15,61,94,.15);border-radius:4px;padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);outline:none;transition:border-color .3s;background:#fff;" onfocus="this.style.borderColor='var(--ocean)'" onblur="this.style.borderColor='rgba(15,61,94,.15)'">
+          </div>
+        </div>
+        <div style="margin-bottom:1.2rem;">
+          <label style="display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light-text);margin-bottom:.4rem;">Cardholder Name</label>
+          <input type="text" id="payName" placeholder="Name on card" style="width:100%;border:1px solid rgba(15,61,94,.15);border-radius:4px;padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);outline:none;transition:border-color .3s;background:#fff;" onfocus="this.style.borderColor='var(--ocean)'" onblur="this.style.borderColor='rgba(15,61,94,.15)'">
+        </div>
+      </div>
+
+      <!-- PAYPAL FORM -->
+      <div id="payFormPaypal" style="display:none;">
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light-text);margin-bottom:.4rem;">PayPal Email</label>
+          <input type="email" id="payPaypalEmail" placeholder="your.paypal@email.com" style="width:100%;border:1px solid rgba(15,61,94,.15);border-radius:4px;padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);outline:none;transition:border-color .3s;background:#fff;" onfocus="this.style.borderColor='var(--ocean)'" onblur="this.style.borderColor='rgba(15,61,94,.15)'">
+        </div>
+        <div style="background:rgba(15,61,94,.03);border-radius:6px;padding:1.2rem;margin-bottom:1.2rem;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:.5rem;">🅿️</div>
+          <div style="font-size:.82rem;color:var(--text);font-weight:500;">You will be redirected to PayPal</div>
+          <div style="font-size:.72rem;color:var(--light-text);margin-top:.3rem;">Securely complete payment through your PayPal account</div>
+        </div>
+      </div>
+
+      <!-- UPI FORM -->
+      <div id="payFormUpi" style="display:none;">
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light-text);margin-bottom:.4rem;">UPI ID</label>
+          <input type="text" id="payUpiId" placeholder="yourname@upi" style="width:100%;border:1px solid rgba(15,61,94,.15);border-radius:4px;padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);outline:none;transition:border-color .3s;background:#fff;" onfocus="this.style.borderColor='var(--ocean)'" onblur="this.style.borderColor='rgba(15,61,94,.15)'">
+        </div>
+        <div style="display:flex;gap:.6rem;justify-content:center;margin-bottom:1.2rem;">
+          <div style="background:#fff;border:1px solid rgba(15,61,94,.1);border-radius:6px;padding:.6rem 1rem;font-size:.72rem;font-weight:600;color:var(--text);">Google Pay</div>
+          <div style="background:#fff;border:1px solid rgba(15,61,94,.1);border-radius:6px;padding:.6rem 1rem;font-size:.72rem;font-weight:600;color:var(--text);">PhonePe</div>
+          <div style="background:#fff;border:1px solid rgba(15,61,94,.1);border-radius:6px;padding:.6rem 1rem;font-size:.72rem;font-weight:600;color:var(--text);">Paytm</div>
+          <div style="background:#fff;border:1px solid rgba(15,61,94,.1);border-radius:6px;padding:.6rem 1rem;font-size:.72rem;font-weight:600;color:var(--text);">BHIM</div>
+        </div>
+      </div>
+
+      <div id="payError" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:4px;padding:.7rem 1rem;margin-bottom:1rem;font-size:.78rem;color:#991b1b;"></div>
+
+      <button class="btn-upgrade" id="payBtn" onclick="processPayment()">
+        <span id="payBtnText">Pay & Subscribe</span>
+        <span id="payBtnLoading" style="display:none;">Processing payment…</span>
+      </button>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:1.2rem;">
+        <div style="display:flex;align-items:center;gap:.4rem;font-size:.68rem;color:var(--light-text);">🔒 256-bit SSL</div>
+        <div style="display:flex;align-items:center;gap:.4rem;font-size:.68rem;color:var(--light-text);">🛡️ PCI DSS</div>
+        <div style="display:flex;align-items:center;gap:.4rem;font-size:.68rem;color:var(--light-text);">↩️ 7-day Refund</div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Success -->
+    <div id="pwStep3" style="display:none;text-align:center;padding:2rem 0;">
+      <div style="font-size:4rem;margin-bottom:1rem;">🎉</div>
+      <div class="paywall-title" style="font-size:1.8rem;">Welcome to ATLAS Premium!</div>
+      <div class="paywall-desc">Your payment was successful. You now have unlimited access to every destination, collection, and feature on ATLAS.</div>
+      <div style="background:rgba(15,61,94,.04);border-radius:6px;padding:1rem 1.2rem;margin-bottom:1.5rem;text-align:left;">
+        <div style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;">Receipt</div>
+        <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--text);margin-bottom:.3rem;"><span>Plan</span><span id="receiptPlan">Explorer</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--text);margin-bottom:.3rem;"><span>Amount</span><span id="receiptAmount">₹199</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--text);margin-bottom:.3rem;"><span>Email</span><span id="receiptEmail">—</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--text);margin-bottom:.3rem;"><span>Payment Method</span><span id="receiptMethod">—</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--text);"><span>Transaction ID</span><span id="receiptTxn">—</span></div>
+      </div>
+      <button class="btn-upgrade" onclick="closePaywall()">Start Exploring →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle"></div>
+  <div class="toast-msg" id="toastMsg"></div>
+</div>
+
+<!-- FREE COUNTER -->
+<div class="free-counter" id="freeCounter">
+  <div class="fc-dot"></div>
+  <span id="freeCounterText">2 free explorations left</span>
+</div>
+
+<script>
+// ====== FREEMIUM ENGINE ======
+const ATLAS = {
+  maxFree: 2,
+  used: 0,
+  premium: false,
+  selectedPlan: 1,
+  init() {
+    const saved = localStorage.getItem('atlas_premium');
+    const usedSaved = localStorage.getItem('atlas_used');
+    if (saved === 'true') this.premium = true;
+    if (usedSaved) this.used = parseInt(usedSaved);
+    this.updateUI();
+  },
+  canExplore() {
+    if (this.premium) return true;
+    return this.used < this.maxFree;
+  },
+  recordExploration() {
+    if (this.premium) return true;
+    if (this.used >= this.maxFree) {
+      showPaywall();
+      return false;
+    }
+    this.used++;
+    localStorage.setItem('atlas_used', this.used);
+    this.updateUI();
+    if (this.used >= this.maxFree) {
+      setTimeout(() => showToast('Free Limit Reached', 'You\'ve used both free explorations. Upgrade to Premium for unlimited access.'), 1500);
+    }
+    return true;
+  },
+  goPremium() {
+    this.premium = true;
+    localStorage.setItem('atlas_premium', 'true');
+    this.updateUI();
+    closePaywall();
+    showToast('Welcome to ATLAS Premium! 🎉', 'You now have unlimited access to every destination, collection, and feature.');
+  },
+  updateUI() {
+    const counter = document.getElementById('freeCounter');
+    const counterText = document.getElementById('freeCounterText');
+    const badge = document.getElementById('navBadge');
+    if (this.premium) {
+      counter.classList.add('premium');
+      counterText.textContent = 'ATLAS Premium ✦';
+      badge.style.display = 'inline';
+    } else {
+      const left = this.maxFree - this.used;
+      counterText.textContent = left > 0 ? `${left} free exploration${left !== 1 ? 's' : ''} left` : 'Free limit reached · Upgrade';
+      counter.onclick = left <= 0 ? showPaywall : null;
+      counter.style.cursor = left <= 0 ? 'pointer' : 'default';
+    }
+  }
+};
+
+function showPaywall() {
+  // Reset to step 1
+  document.getElementById('pwStep1').style.display = 'block';
+  document.getElementById('pwStep2').style.display = 'none';
+  document.getElementById('pwStep3').style.display = 'none';
+  document.getElementById('payError').style.display = 'none';
+  document.getElementById('paywallOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closePaywall() {
+  document.getElementById('paywallOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function selectPlan(el, idx) {
+  document.querySelectorAll('.pw-plan').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  ATLAS.selectedPlan = idx;
+}
+
+const planDetails = [
+  {name:'Starter',price:'₹99',priceLabel:'₹99/mo',detail:'Billed monthly',amount:99},
+  {name:'Explorer',price:'₹199',priceLabel:'₹199/mo',detail:'Billed monthly',amount:199},
+  {name:'Voyager',price:'₹999',priceLabel:'₹999/yr',detail:'Billed annually',amount:999},
+];
+
+function goToPayment() {
+  const plan = planDetails[ATLAS.selectedPlan];
+  document.getElementById('payPlanName').textContent = plan.name;
+  document.getElementById('payPlanDetail').textContent = plan.detail;
+  document.getElementById('payPlanPrice').textContent = plan.priceLabel;
+  document.getElementById('payBtnText').textContent = `Pay ${plan.price} & Subscribe`;
+  document.getElementById('pwStep1').style.display = 'none';
+  document.getElementById('pwStep2').style.display = 'block';
+  document.getElementById('payError').style.display = 'none';
+  ATLAS.payMethod = 'card';
+  switchPayMethod('card');
+  // Clear forms
+  ['payEmail','payCard','payExpiry','payCVV','payName','payPaypalEmail','payUpiId'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function switchPayMethod(method) {
+  ATLAS.payMethod = method;
+  document.getElementById('payFormCard').style.display = method === 'card' ? 'block' : 'none';
+  document.getElementById('payFormPaypal').style.display = method === 'paypal' ? 'block' : 'none';
+  document.getElementById('payFormUpi').style.display = method === 'upi' ? 'block' : 'none';
+  document.getElementById('payError').style.display = 'none';
+
+  const labels = {card:'Pay','paypal':'Pay with PayPal',upi:'Pay via UPI'};
+  const plan = planDetails[ATLAS.selectedPlan];
+  document.getElementById('payBtnText').textContent = method === 'card' ? `Pay ${plan.price} & Subscribe` : method === 'paypal' ? `Pay ${plan.price} via PayPal` : `Pay ${plan.price} via UPI`;
+
+  ['pmCard','pmPaypal','pmUpi'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.background = '#fff';
+    el.style.color = 'var(--text)';
+  });
+  const active = method === 'card' ? 'pmCard' : method === 'paypal' ? 'pmPaypal' : 'pmUpi';
+  document.getElementById(active).style.background = 'var(--ocean)';
+  document.getElementById(active).style.color = '#fff';
+}
+
+function backToPlans() {
+  document.getElementById('pwStep2').style.display = 'none';
+  document.getElementById('pwStep1').style.display = 'block';
+}
+
+function formatCard(input) {
+  let v = input.value.replace(/\D/g, '').substring(0, 16);
+  let formatted = v.replace(/(.{4})/g, '$1 ').trim();
+  input.value = formatted;
+  // Detect brand
+  const icon = document.getElementById('cardBrandIcon');
+  if (v.startsWith('4')) icon.textContent = '🟦'; // Visa-like
+  else if (v.startsWith('5') || v.startsWith('2')) icon.textContent = '🟠'; // MC-like
+  else if (v.startsWith('3')) icon.textContent = '🟣'; // Amex-like
+  else if (v.startsWith('6')) icon.textContent = '🟢'; // RuPay-like
+  else icon.textContent = '💳';
+}
+
+function formatExpiry(input) {
+  let v = input.value.replace(/\D/g, '').substring(0, 4);
+  if (v.length >= 3) v = v.substring(0, 2) + ' / ' + v.substring(2);
+  input.value = v;
+}
+
+function processPayment() {
+  const errorEl = document.getElementById('payError');
+  const method = ATLAS.payMethod || 'card';
+
+  if (method === 'card') {
+    const email = document.getElementById('payEmail').value.trim();
+    const card = document.getElementById('payCard').value.replace(/\s/g, '');
+    const expiry = document.getElementById('payExpiry').value.replace(/\s/g, '');
+    const cvv = document.getElementById('payCVV').value.trim();
+    const name = document.getElementById('payName').value.trim();
+
+    if (!email || !email.includes('@') || !email.includes('.')) {
+      errorEl.textContent = 'Please enter a valid email address.'; errorEl.style.display = 'block'; return;
+    }
+    if (card.length < 13 || card.length > 16 || !/^\d+$/.test(card)) {
+      errorEl.textContent = 'Please enter a valid card number (13–16 digits).'; errorEl.style.display = 'block'; return;
+    }
+    if (!luhnCheck(card)) {
+      errorEl.textContent = 'Invalid card number. Please double-check and try again.'; errorEl.style.display = 'block'; return;
+    }
+    if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+      errorEl.textContent = 'Please enter a valid expiry date (MM/YY).'; errorEl.style.display = 'block'; return;
+    }
+    const [mm, yy] = expiry.split('/').map(Number);
+    const expDate = new Date(2000 + yy, mm);
+    if (mm < 1 || mm > 12 || expDate <= new Date()) {
+      errorEl.textContent = 'Your card has expired or the date is invalid.'; errorEl.style.display = 'block'; return;
+    }
+    if (cvv.length < 3 || cvv.length > 4 || !/^\d+$/.test(cvv)) {
+      errorEl.textContent = 'Please enter a valid CVV (3 or 4 digits).'; errorEl.style.display = 'block'; return;
+    }
+    if (name.length < 2) {
+      errorEl.textContent = 'Please enter the cardholder name.'; errorEl.style.display = 'block'; return;
+    }
+    completePayment(email, 'Credit/Debit Card ending ' + card.slice(-4));
+  } else if (method === 'paypal') {
+    const ppEmail = document.getElementById('payPaypalEmail').value.trim();
+    if (!ppEmail || !ppEmail.includes('@') || !ppEmail.includes('.')) {
+      errorEl.textContent = 'Please enter a valid PayPal email address.'; errorEl.style.display = 'block'; return;
+    }
+    completePayment(ppEmail, 'PayPal (' + ppEmail + ')');
+  } else if (method === 'upi') {
+    const upiId = document.getElementById('payUpiId').value.trim();
+    if (!upiId || !upiId.includes('@')) {
+      errorEl.textContent = 'Please enter a valid UPI ID (e.g. yourname@upi).'; errorEl.style.display = 'block'; return;
+    }
+    completePayment(upiId, 'UPI (' + upiId + ')');
+  }
+}
+
+function completePayment(emailOrId, methodLabel) {
+  const errorEl = document.getElementById('payError');
+  errorEl.style.display = 'none';
+
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  btn.style.opacity = '.6';
+  document.getElementById('payBtnText').style.display = 'none';
+  document.getElementById('payBtnLoading').style.display = 'inline';
+
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    document.getElementById('payBtnText').style.display = 'inline';
+    document.getElementById('payBtnLoading').style.display = 'none';
+
+    const plan = planDetails[ATLAS.selectedPlan];
+    const txnId = 'ATL' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
+
+    document.getElementById('receiptPlan').textContent = plan.name + ' (' + plan.priceLabel + ')';
+    document.getElementById('receiptAmount').textContent = plan.price;
+    document.getElementById('receiptEmail').textContent = emailOrId;
+    document.getElementById('receiptTxn').textContent = txnId;
+    document.getElementById('receiptMethod').textContent = methodLabel;
+
+    ATLAS.premium = true;
+    localStorage.setItem('atlas_premium', 'true');
+    ATLAS.updateUI();
+    renderCountries();
+    renderPricing();
+
+    document.getElementById('pwStep2').style.display = 'none';
+    document.getElementById('pwStep3').style.display = 'block';
+  }, 2200);
+}
+
+function luhnCheck(num) {
+  let sum = 0;
+  let alt = false;
+  for (let i = num.length - 1; i >= 0; i--) {
+    let n = parseInt(num[i], 10);
+    if (alt) { n *= 2; if (n > 9) n -= 9; }
+    sum += n;
+    alt = !alt;
+  }
+  return sum % 10 === 0;
+}
+
+function upgradePremium() {
+  goToPayment();
+}
+
+// ====== TOAST ======
+function showToast(title, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+// ====== DATA ======
+const IMG = {
+  globe:'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80',
+  japan:'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=700&q=80',
+  italy:'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=700&q=80',
+  morocco:'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=700&q=80',
+  india:'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=700&q=80',
+  brazil:'https://images.unsplash.com/photo-1518639192441-8fce0a366e2e?auto=format&fit=crop&w=700&q=80',
+  norway:'https://images.unsplash.com/photo-1513519245088-0e12902e35ca?auto=format&fit=crop&w=700&q=80',
+  turkey:'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=700&q=80',
+  peru:'https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=700&q=80',
+  korea:'https://images.unsplash.com/photo-1534274867514-d5b47ef89ed7?auto=format&fit=crop&w=700&q=80',
+  iceland:'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=700&q=80',
+  greece:'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=700&q=80',
+  kyoto:'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=700&q=80',
+  nature:'https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=700&q=80',
+  travel:'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=700&q=80',
+  food:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=80',
+  arch:'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=700&q=80',
+  festival:'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=700&q=80',
+  people:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=700&q=80',
+  wildlife:'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?auto=format&fit=crop&w=700&q=80',
+  art:'https://images.unsplash.com/photo-1561839561-b13dc379e6e7?auto=format&fit=crop&w=700&q=80',
+  venice:'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=700&q=80',
+  ramen:'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?auto=format&fit=crop&w=700&q=80',
+  adventure:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=600&q=80',
+  relax:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
+  history:'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=600&q=80',
+  foodm:'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=600&q=80',
+  artm:'https://images.unsplash.com/photo-1561839561-b13dc379e6e7?auto=format&fit=crop&w=600&q=80',
+  naturem:'https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=600&q=80',
+  blue:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80',
+  green:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=400&q=80',
+  golden:'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=400&q=80',
+  white:'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=400&q=80',
+  black:'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=400&q=80',
+  planet:'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=600&q=80',
+  gems:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=600&q=80',
+  careers:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+  traditions:'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=600&q=80',
+  amazon:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=700&q=80',
+  queenstown:'https://images.unsplash.com/photo-1507699622108-4be3abd695ad?auto=format&fit=crop&w=700&q=80',
+  interlaken:'https://images.unsplash.com/photo-1527668752968-14dc70a27c95?auto=format&fit=crop&w=700&q=80',
+  maldives:'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?auto=format&fit=crop&w=700&q=80',
+  bali:'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=700&q=80',
+  santorini:'https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?auto=format&fit=crop&w=700&q=80',
+  rome:'https://images.unsplash.com/photo-1529260830199-42c24126f198?auto=format&fit=crop&w=700&q=80',
+  athens:'https://images.unsplash.com/photo-1603565816030-6b389eeb23cb?auto=format&fit=crop&w=700&q=80',
+  tokyo:'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=700&q=80',
+  istanbul:'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=700&q=80',
+  lima:'https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=700&q=80',
+  florence:'https://images.unsplash.com/photo-1541370976299-4d24ebbc9077?auto=format&fit=crop&w=700&q=80',
+  marrakech:'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=700&q=80',
+  seoul:'https://images.unsplash.com/photo-1534274867514-d5b47ef89ed7?auto=format&fit=crop&w=700&q=80',
+  patagonia:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=80',
+  fjords:'https://images.unsplash.com/photo-1513519245088-0e12902e35ca?auto=format&fit=crop&w=700&q=80',
+  egypt:'https://images.unsplash.com/photo-1539768942893-daf53e736b68?auto=format&fit=crop&w=700&q=80',
+  thailand:'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=700&q=80',
+  mexico:'https://images.unsplash.com/photo-1518638150340-f706e86654de?auto=format&fit=crop&w=700&q=80',
+  australia:'https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=700&q=80',
+  spain:'https://images.unsplash.com/photo-1509840841025-9088ba78a826?auto=format&fit=crop&w=700&q=80',
+  kenya:'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=700&q=80',
+  newzealand:'https://images.unsplash.com/photo-1507699622108-4be3abd695ad?auto=format&fit=crop&w=700&q=80',
+  argentina:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=80',
+  vietnam:'https://images.unsplash.com/photo-1557750255-c76072a7aee1?auto=format&fit=crop&w=700&q=80',
+  portugal:'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=700&q=80',
+  switzerland:'https://images.unsplash.com/photo-1527668752968-14dc70a27c95?auto=format&fit=crop&w=700&q=80',
+  colombia:'https://images.unsplash.com/photo-1518638150340-f706e86654de?auto=format&fit=crop&w=700&q=80',
+  c1:'https://images.unsplash.com/photo-1570458436416-b8fcccfe883f?auto=format&fit=crop&w=200&q=80',
+  c2:'https://images.unsplash.com/photo-1482012792084-a0c3725f289f?auto=format&fit=crop&w=200&q=80',
+  c3:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=200&q=80',
+  c4:'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=200&q=80',
+};
+
+const countries = [
+  {flag:'🇯🇵',name:'Japan',region:'East Asia',capital:'Tokyo',language:'Japanese',currency:'Yen (¥)',food:'Sushi, Ramen, Tempura, Wagyu',attractions:'Mount Fuji, Kyoto Temples, Shibuya, Nara',fact:'Japan has more than 6,800 islands.',img:IMG.japan},
+  {flag:'🇮🇹',name:'Italy',region:'Southern Europe',capital:'Rome',language:'Italian',currency:'Euro (€)',food:'Pizza, Pasta, Gelato, Risotto',attractions:'Colosseum, Venice, Amalfi Coast, Tuscany',fact:'Italy has more UNESCO Heritage Sites than any other country.',img:IMG.italy},
+  {flag:'🇲🇦',name:'Morocco',region:'North Africa',capital:'Rabat',language:'Arabic, Berber',currency:'Dirham',food:'Tagine, Couscous, Bastilla, Harira',attractions:'Marrakech, Sahara, Fes Medina, Chefchaouen',fact:'The University of Al Quaraouiyine in Fes is the oldest university (859 AD).',img:IMG.morocco},
+  {flag:'🇮🇳',name:'India',region:'South Asia',capital:'New Delhi',language:'Hindi, English + 21 others',currency:'Rupee (₹)',food:'Biryani, Butter Chicken, Dosas, Chaat',attractions:'Taj Mahal, Jaipur, Kerala Backwaters, Varanasi',fact:'India has the largest movie industry by number of films produced.',img:IMG.india},
+  {flag:'🇧🇷',name:'Brazil',region:'South America',capital:'Brasília',language:'Portuguese',currency:'Real (R$)',food:'Feijoada, Churrasco, Açaí, Pão de Queijo',attractions:'Amazon, Rio de Janeiro, Iguazu Falls',fact:'Brazil is home to 60% of the Amazon Rainforest.',img:IMG.brazil},
+  {flag:'🇳🇴',name:'Norway',region:'Northern Europe',capital:'Oslo',language:'Norwegian',currency:'Krone (kr)',food:'Rakfisk, Kjøttkaker, Brunost, Lefse',attractions:'Fjords, Northern Lights, Bergen, Lofoten',fact:'Norway has a coastline of over 25,000 kilometres.',img:IMG.norway},
+  {flag:'🇹🇷',name:'Turkey',region:'Eurasia',capital:'Ankara',language:'Turkish',currency:'Lira (₺)',food:'Kebab, Baklava, Meze, Turkish Coffee',attractions:'Istanbul, Cappadocia, Ephesus, Pamukkale',fact:'Turkey is the largest producer of hazelnuts and apricots.',img:IMG.turkey},
+  {flag:'🇵🇪',name:'Peru',region:'South America',capital:'Lima',language:'Spanish, Quechua',currency:'Sol (S/.)',food:'Ceviche, Lomo Saltado, Aji de Gallina',attractions:'Machu Picchu, Amazon, Lake Titicaca, Cusco',fact:'Peru has over 90 distinct micro-climates.',img:IMG.peru},
+  {flag:'🇰🇷',name:'South Korea',region:'East Asia',capital:'Seoul',language:'Korean',currency:'Won (₩)',food:'Bibimbap, Kimchi, Korean BBQ, Tteokbokki',attractions:'Seoul, DMZ, Jeju Island, Gyeongbokgung',fact:'South Korea has some of the fastest internet speeds globally.',img:IMG.korea},
+  {flag:'🇮🇸',name:'Iceland',region:'Northern Europe',capital:'Reykjavík',language:'Icelandic',currency:'Króna (kr)',food:'Skyr, Lamb Soup, Hákarl, Pylsur',attractions:'Northern Lights, Blue Lagoon, Geysers, Waterfalls',fact:'Iceland has no mosquitoes and is one of the most peaceful countries on Earth.',img:IMG.iceland},
+  {flag:'🇬🇷',name:'Greece',region:'Southern Europe',capital:'Athens',language:'Greek',currency:'Euro (€)',food:'Moussaka, Souvlaki, Spanakopita, Baklava',attractions:'Santorini, Acropolis, Mykonos, Delphi',fact:'Greece has more archaeological museums than any other country.',img:IMG.greece},
+  {flag:'🇪🇬',name:'Egypt',region:'North Africa',capital:'Cairo',language:'Arabic',currency:'Egyptian Pound (E£)',food:'Koshari, Ful Medames, Molokhia, Shawarma',attractions:'Pyramids of Giza, Luxor, Valley of the Kings, Nile Cruise',fact:'The Great Pyramid was the tallest structure on Earth for 3,800 years.',img:IMG.egypt},
+  {flag:'🇹🇭',name:'Thailand',region:'Southeast Asia',capital:'Bangkok',language:'Thai',currency:'Baht (฿)',food:'Pad Thai, Tom Yum, Green Curry, Mango Sticky Rice',attractions:'Grand Palace, Phi Phi Islands, Chiang Mai, Ayutthaya',fact:'Thailand is the only Southeast Asian country never colonised by a European power.',img:IMG.thailand},
+  {flag:'🇲🇽',name:'Mexico',region:'North America',capital:'Mexico City',language:'Spanish',currency:'Peso (MXN)',food:'Tacos, Mole, Tamales, Pozole',attractions:'Chichén Itzá, Tulum, Oaxaca, Cancún',fact:'Mexico City is built on the ruins of the Aztec capital Tenochtitlán.',img:IMG.mexico},
+  {flag:'🇦🇺',name:'Australia',region:'Oceania',capital:'Canberra',language:'English',currency:'Dollar (AUD)',food:'Meat Pie, Vegemite, Lamingtons, Barramundi',attractions:'Great Barrier Reef, Sydney Opera House, Uluru, Great Ocean Road',fact:'Australia is the only continent that is also a single country.',img:IMG.australia},
+  {flag:'🇪🇸',name:'Spain',region:'Southern Europe',capital:'Madrid',language:'Spanish',currency:'Euro (€)',food:'Paella, Tapas, Jamón Ibérico, Churros',attractions:'Sagrada Familia, Alhambra, Ibiza, Camino de Santiago',fact:'Spain has over 8,000 km of coastline and 47 UNESCO World Heritage Sites.',img:IMG.spain},
+  {flag:'🇰🇪',name:'Kenya',region:'East Africa',capital:'Nairobi',language:'Swahili, English',currency:'Shilling (KES)',food:'Nyama Choma, Ugali, Sukuma Wiki, Mandazi',attractions:'Maasai Mara, Mount Kenya, Lamu, Lake Nakuru',fact:'Kenya is home to the Great Wildebeest Migration — one of the natural wonders of the world.',img:IMG.kenya},
+  {flag:'🇳🇿',name:'New Zealand',region:'Oceania',capital:'Wellington',language:'English, Māori',currency:'Dollar (NZD)',food:'Hangi, Meat Pie, Pavlova, Fish and Chips',attractions:'Milford Sound, Hobbiton, Queenstown, Tongariro',fact:'New Zealand was the first country to grant women the right to vote in 1893.',img:IMG.newzealand},
+  {flag:'🇦🇷',name:'Argentina',region:'South America',capital:'Buenos Aires',language:'Spanish',currency:'Peso (ARS)',food:'Asado, Empanadas, Dulce de Leche, Choripán',attractions:'Patagonia, Iguazu Falls, Buenos Aires, Mendoza',fact:'Argentina has the widest avenue in the world — Avenida 9 de Julio.',img:IMG.argentina},
+  {flag:'🇻🇳',name:'Vietnam',region:'Southeast Asia',capital:'Hanoi',language:'Vietnamese',currency:'Dong (₫)',food:'Pho, Banh Mi, Spring Rolls, Bun Cha',attractions:'Ha Long Bay, Hoi An, Sapa, Cu Chi Tunnels',fact:'Vietnam is the second-largest coffee exporter in the world.',img:IMG.vietnam},
+  {flag:'🇵🇹',name:'Portugal',region:'Southern Europe',capital:'Lisbon',language:'Portuguese',currency:'Euro (€)',food:'Pastel de Nata, Bacalhau, Francesinha, Caldo Verde',attractions:'Lisbon, Porto, Algarve, Sintra, Azores',fact:'Portugal is the oldest country in Europe with the same borders since 1139.',img:IMG.portugal},
+  {flag:'🇨🇭',name:'Switzerland',region:'Central Europe',capital:'Bern',language:'German, French, Italian, Romansh',currency:'Franc (CHF)',food:'Fondue, Raclette, Rösti, Swiss Chocolate',attractions:'Matterhorn, Lucerne, Interlaken, Jungfrau, Zermatt',fact:'Switzerland has four official languages and has been neutral since 1815.',img:IMG.switzerland},
+  {flag:'🇨🇴',name:'Colombia',region:'South America',capital:'Bogotá',language:'Spanish',currency:'Peso (COP)',food:'Bandeja Paisa, Arepas, Empanadas, Sancocho',attractions:'Cartagena, Medellín, Tayrona Park, Coffee Triangle',fact:'Colombia is the only South American country with coastlines on both the Pacific and Atlantic oceans.',img:IMG.colombia},
+];
+
+const milestones = [
+  {icon:'🌍',num:'195+',label:'Countries Covered'},
+  {icon:'📖',num:'1,200+',label:'Stories Published'},
+  {icon:'👥',num:'50K+',label:'Monthly Explorers'},
+  {icon:'🏆',num:'12',label:'Awards Won'},
+];
+
+const services = [
+  {icon:'🗺️',num:'01',title:'Country Deep Dives',desc:'Explore every corner of 195+ countries with rich profiles covering culture, food, language, history, traditions, and hidden gems.',features:['Detailed country profiles','Cultural dos and donts','Hidden gems guide','Local food glossary']},
+  {icon:'📖',num:'02',title:'Editorial Storytelling',desc:'Long-form narratives written by locals and explorers that bring destinations to life far beyond what any guidebook can offer.',features:['Long-form travel stories','Photographer journals','Cultural deep dives','First-person narratives']},
+  {icon:'🌐',num:'03',title:'Interactive World Map',desc:'A clickable, visual world map that lets you intuitively browse countries, filter by mood, and discover connections between cultures.',features:['Clickable country cards','Mood-based filtering','Cultural connections','Mobile-optimised']},
+  {icon:'🎨',num:'04',title:'Visual Experience Gallery',desc:'A curated, category-filtered gallery of stunning photography from every continent, celebrating the beauty of our shared world.',features:['8 category filters','Masonry layout','Story previews','High-res photography']},
+  {icon:'👥',num:'05',title:'Community Platform',desc:'Submit your own discoveries, stories, and hidden gems. Build a global community of curious minds who believe in shared knowledge.',features:['Story submissions','Community voting','Explorer profiles','Monthly spotlights']},
+  {icon:'✨',num:'06',title:'Discovery Engine',desc:'Our intelligent random discovery engine exposes you to countries, foods, careers, and traditions you never knew existed.',features:['Random country generator','World fact engine','Mood-based suggestions','Daily discovery alerts']},
+];
+
+const collections = [
+  {num:'01',title:'10 Places That Feel Like Another Planet',desc:'From Bolivia\'s salt flats to Iceland\'s lava fields — Earth\'s most surreal landscapes.',img:IMG.planet,
+    items:[{name:'Salar de Uyuni',loc:'Bolivia'},{name:'Zhangye Danxia',loc:'China'},{name:'Antelope Canyon',loc:'USA'},{name:'Socotra Island',loc:'Yemen'},{name:'Lençóis Maranhenses',loc:'Brazil'},{name:'Cappadocia',loc:'Turkey'},{name:'Waitomo Caves',loc:'New Zealand'},{name:'Pamukkale',loc:'Turkey'},{name:'Fly Geyser',loc:'USA'},{name:'Dallol',loc:'Ethiopia'}]},
+  {num:'02',title:'8 Careers Most People Don\'t Know Exist',desc:'Penguin keeper, professional bridesmaid, island caretaker — the world\'s most unusual jobs.',img:IMG.careers,
+    items:[{name:'Penguin Keeper',loc:'Antarctica Research Stations'},{name:'Island Caretaker',loc:'Great Barrier Reef, Australia'},{name:'Professional Bridesmaid',loc:'Worldwide'},{name:'Water Slide Tester',loc:'Theme Parks, Global'},{name:'Ethical Hacker',loc:'Remote / Global'},{name:'Fragrance Chemist',loc:'Grasse, France'},{name:'Pet Food Taster',loc:'UK & USA'},{name:'Train Pusher (Oshiya)',loc:'Tokyo, Japan'}]},
+  {num:'03',title:'15 Hidden Gems Around the World',desc:'Secret beaches, forgotten villages, and destinations untouched by mass tourism.',img:IMG.gems,
+    items:[{name:'Faroe Islands',loc:'Denmark'},{name:'Chefchaouen',loc:'Morocco'},{name:'Hallstatt',loc:'Austria'},{name:'Jiufen',loc:'Taiwan'},{name:'Kotor',loc:'Montenegro'},{name:'Luang Prabang',loc:'Laos'},{name:'Colonia del Sacramento',loc:'Uruguay'},{name:'Goreme',loc:'Turkey'}]},
+  {num:'04',title:'12 Traditions Worth Preserving',desc:'Ancient rituals, sacred ceremonies, and disappearing customs that define human culture.',img:IMG.traditions,
+    items:[{name:'Obon Festival',loc:'Japan'},{name:'Dia de los Muertos',loc:'Mexico'},{name:'Holi Festival',loc:'India'},{name:'Songkran',loc:'Thailand'},{name:'La Tomatina',loc:'Spain'},{name:'Inti Raymi',loc:'Peru'},{name:'Timkat',loc:'Ethiopia'},{name:'Carnival',loc:'Brazil'}]},
+];
+
+const galleryCategories = ['All','Travel','Nature','Food','Architecture','Festivals','People','Wildlife','Art'];
+const galleryItems = [
+  {cat:'Travel',title:'Streets of Marrakech',img:IMG.morocco},
+  {cat:'Nature',title:'Norwegian Fjords',img:IMG.norway},
+  {cat:'Food',title:'Japanese Ramen',img:IMG.ramen},
+  {cat:'Architecture',title:'Taj Mahal at Dawn',img:IMG.india},
+  {cat:'Festivals',title:'Holi Festival',img:IMG.festival},
+  {cat:'People',title:'Tibetan Monk',img:IMG.people},
+  {cat:'Wildlife',title:'African Elephant',img:IMG.wildlife},
+  {cat:'Art',title:'Street Art',img:IMG.art},
+  {cat:'Nature',title:'Amazon Rainforest',img:IMG.amazon},
+  {cat:'Travel',title:'Venice at Dusk',img:IMG.venice},
+  {cat:'Food',title:'Turkish Bazaar Spices',img:IMG.food},
+  {cat:'Architecture',title:'Cappadocia Caves',img:IMG.turkey},
+];
+
+const journalArticles = [
+  {cat:'Culture',title:'Why Kyoto Feels Like Time Travel',meta:'by ATLAS Editorial · 8 min read',excerpt:'The moment you step into Kyoto\'s Gion district at dusk, the centuries seem to collapse. Wooden machiya townhouses line the stone-paved lanes as geiko slip between shadows — ghosts of a world the rest of Japan left behind centuries ago.',img:IMG.kyoto,featured:true},
+  {cat:'Travel',title:'Hidden Villages of Cinque Terre',meta:'by ATLAS Explorers · 5 min read',excerpt:'Beyond the Instagram crowds, five ancient fishing villages cling to cliffs above the Ligurian Sea.',img:IMG.italy},
+  {cat:'Food',title:'The Story Behind Turkish Coffee',meta:'by ATLAS Food Desk · 6 min read',excerpt:'A ritual, a social contract, a fortune-telling device — Turkish coffee is all these things at once.',img:IMG.food},
+  {cat:'Career',title:'A Day in the Life of a Wildlife Photographer',meta:'by ATLAS Contributors · 7 min read',excerpt:'Before sunrise in the Serengeti, the light is the colour of liquid gold and nothing is certain.',img:IMG.wildlife},
+];
+
+const commData = [
+  {name:'Priya R. · Mumbai',title:'The Secret Garden of Hampi',img:IMG.c1},
+  {name:'Carlos M. · Bogotá',title:'Eating Arepas with Strangers',img:IMG.c2},
+  {name:'Aiko T. · Tokyo',title:'Sunrise at Shirakawa-go Village',img:IMG.c3},
+  {name:'Fatima A. · Cairo',title:'The Hidden Hammam of the Medina',img:IMG.c4},
+];
+
+const peaceData = [
+  {emoji:'🕊️',title:'Stories of Kindness',text:'A stranger in Kyoto offered an umbrella and a conversation that changed my entire view of humanity.'},
+  {emoji:'🌿',title:'Cultural Bridges',text:'When a Maasai warrior and a Japanese photographer sat together at dusk, they found they shared the same dreams.'},
+  {emoji:'🤝',title:'Community Initiatives',text:'The women of Oaxaca who teach ancient weaving to travellers — preserving culture through connection.'},
+  {emoji:'🌍',title:'Global Understanding',text:'In every city, the same laughter echoes around the same tables. We are more alike than different.'},
+  {emoji:'☮️',title:'Peace Movements',text:'Youth-led cultural exchange programs have reached 40 countries, building friendship through shared meals.'},
+  {emoji:'💛',title:'Human Kindness',text:'A fisherman in Kerala invited a lost traveller home for dinner — and a 20-year friendship began.'},
+];
+
+const discoveries = [
+  {country:'Iceland',food:'Skyr with wild blueberries',culture:'The Midnight Sun Festival',career:'Geothermal Energy Engineer',tradition:'Jólabókaflóð — Christmas Eve book gifting',img:IMG.iceland},
+  {country:'Ethiopia',food:'Injera with Doro Wat',culture:'Ancient Ge\'ez Calendar System',career:'Coffee Ceremony Specialist',tradition:'Timkat — Ethiopian Orthodox Epiphany',img:IMG.nature},
+  {country:'Peru',food:'Ceviche with Tiger\'s Milk',culture:'Andean Textile Weaving',career:'Altitude Sickness Specialist',tradition:'Inti Raymi — Festival of the Sun',img:IMG.peru},
+  {country:'Japan',food:'Kaiseki multi-course meal',culture:'Wabi-sabi aesthetic philosophy',career:'Traditional Lacquerware Artisan',tradition:'Obon — Festival of the Dead',img:IMG.japan},
+  {country:'Morocco',food:'Bastilla — sweet-savory pigeon pie',culture:'Gnawa music healing rituals',career:'Zellige Mosaic Tile Artisan',tradition:'Moussem of Tan-Tan nomadic gathering',img:IMG.morocco},
+  {country:'India',food:'Chole Bhature — spiced chickpeas with fried bread',culture:'Classical Kathakali dance drama',career:'Ayurvedic Medicine Practitioner',tradition:'Diwali — Festival of Lights',img:IMG.india},
+  {country:'Brazil',food:'Açaí Bowl from the Amazon',culture:'Capoeira martial dance art',career:'Carnival Float Designer',tradition:'Festa Junina — June harvest celebrations',img:IMG.brazil},
+  {country:'Norway',food:'Brunost — sweet brown cheese',culture:'Friluftsliv — outdoor living philosophy',career:'Aurora Borealis Tour Guide',tradition:'Constitution Day May 17th parades',img:IMG.norway},
+  {country:'Turkey',food:'Manti — Turkish dumplings with yogurt',culture:'Whirling Dervish ceremony',career:'Grand Bazaar Copper Artisan',tradition:'Oil Wrestling at Kırkpınar — 650 years running',img:IMG.turkey},
+  {country:'South Korea',food:'Tteokbokki — spicy rice cakes',culture:'K-pop training and idol culture',career:'Kimchi Master Brewer',tradition:'Chuseok — Harvest Moon Festival',img:IMG.korea},
+  {country:'Greece',food:'Loukoumades — honey dumplings',culture:'Rebetiko underground music tradition',career:'Olive Oil Sommelier',tradition:'Easter midnight candlelight service',img:IMG.greece},
+  {country:'Egypt',food:'Koshari — lentils, rice, and crispy onions',culture:'Ancient hieroglyphic writing',career:'Archaeological Site Conservator',tradition:'Sham el-Nessim spring festival dating back 4,500 years',img:IMG.egypt},
+  {country:'Thailand',food:'Khao Soi — coconut curry noodles from Chiang Mai',culture:'Muay Thai — the art of eight limbs',career:'Elephant Conservation Specialist',tradition:'Loy Krathong — floating lantern festival',img:IMG.thailand},
+  {country:'Mexico',food:'Mole — sauce using 30+ ingredients including chocolate',culture:'Lucha Libre masked wrestling',career:'Mezcal Master Distiller',tradition:'Día de los Muertos — honouring the departed',img:IMG.mexico},
+  {country:'Australia',food:'Damper — traditional bush bread',culture:'Aboriginal Dreamtime storytelling',career:'Great Barrier Reef Marine Biologist',tradition:'NAIDOC Week celebrating Indigenous culture',img:IMG.australia},
+  {country:'Spain',food:'Pintxos — Basque small plates on toothpicks',culture:'Flamenco dance and cante jondo',career:'Jamón Ibérico Ham Carver',tradition:'La Tomatina — the world\'s biggest food fight',img:IMG.spain},
+  {country:'Kenya',food:'Nyama Choma — flame-grilled meat feast',culture:'Maasai beadwork and oral traditions',career:'Wildlife Safari Tracker',tradition:'Maasai Eunoto warrior graduation ceremony',img:IMG.kenya},
+  {country:'New Zealand',food:'Hangi — geothermally cooked feast',culture:'Māori Haka war dance',career:'Hobbiton Set Tour Guide',tradition:'Matariki — Māori New Year star celebrations',img:IMG.newzealand},
+  {country:'Argentina',food:'Asado — sacred slow-cooked barbecue ritual',culture:'Tango born in Buenos Aires docks',career:'Malbec Wine Sommelier',tradition:'Gaucho horsemanship festivals on the Pampas',img:IMG.argentina},
+  {country:'Vietnam',food:'Bun Cha — grilled pork with noodles and herbs',culture:'Water puppet theatre from the 11th century',career:'Rice Terrace Farmer in Sapa',tradition:'Tet Nguyen Dan — Lunar New Year week',img:IMG.vietnam},
+  {country:'Italy',food:'Bistecca alla Fiorentina — Florentine T-bone steak',culture:'Commedia dell\'arte theatrical tradition',career:'Murano Glass Blower in Venice',tradition:'Carnevale di Venezia — masked festival since 1162',img:IMG.italy},
+  {country:'Colombia',food:'Bandeja Paisa — the national platter with 12 ingredients',culture:'Vallenato accordion music tradition',career:'Emerald Mine Gemologist',tradition:'Carnival de Barranquilla — second largest carnival on Earth',img:IMG.colombia},
+  {country:'Portugal',food:'Pastel de Nata — custard tart from a secret monastery recipe',culture:'Fado — the soul music of longing',career:'Port Wine Cellar Master in Porto',tradition:'Festa de São João — hitting strangers with garlic flowers',img:IMG.portugal},
+  {country:'Switzerland',food:'Raclette — melted cheese scraped over potatoes',culture:'Yodelling and alpine horn traditions',career:'Luxury Watch Master Horologist',tradition:'Fasnacht — Basel\'s 72-hour carnival in total darkness',img:IMG.switzerland},
+];
+
+const facts = [
+  'The Amazon River releases so much fresh water that you can detect freshwater 100 miles offshore in the Atlantic Ocean.',
+  'Oxford University is older than the Aztec Empire.',
+  'Cleopatra lived closer in time to the Moon landing than to the construction of the Great Pyramid.',
+  'A day on Venus is longer than a year on Venus.',
+  'Finland has 187,888 lakes — roughly one for every 28 people.',
+  'Honey never spoils — archaeologists found 3,000-year-old honey in Egyptian tombs that was still edible.',
+  'Norway once knighted a penguin. He is a Brigadier in the Norwegian Army.',
+  'The shortest war in history lasted 38–45 minutes — between Britain and Zanzibar in 1896.',
+  'There are more public libraries in the United States than McDonald\'s restaurants.',
+  'The world\'s quietest room is in Minneapolis — most people cannot tolerate it for more than 45 minutes.',
+  'Iceland is one of the oldest democracies, with a parliament founded in 930 AD.',
+  'There are more possible chess game iterations than atoms in the observable universe.',
+];
+
+const searchData = {
+  japan:{name:'Japan',tag:'East Asia',overview:'An archipelago of 6,852 islands where ancient Shinto shrines sit beside gleaming technology towers. Japan has perfected the art of blending tradition and innovation.',attractions:['Mount Fuji','Kyoto Temples','Shibuya Crossing','Hiroshima Peace Park','Nara Deer Park'],foods:['Sushi','Ramen','Tempura','Wagyu Beef','Matcha Desserts'],traditions:['Tea Ceremony (Chado)','Obon Festival','Hanami (Cherry Blossom Viewing)'],language:'Japanese (日本語)',facts:['Has one of the oldest companies, Kongō Gumi, founded in 578 AD','Over 5 million vending machines across the country','Japan has 14 different words for "I" depending on social context'],img:IMG.japan},
+  italy:{name:'Italy',tag:'Southern Europe',overview:'A boot-shaped peninsula where every stone breathes history and every meal is a celebration of life, family, and passion.',attractions:['The Colosseum','Venice Canals','Amalfi Coast','Vatican City','Tuscany Vineyards'],foods:['Neapolitan Pizza','Pasta Carbonara','Gelato','Risotto Milanese','Tiramisu'],traditions:['Carnevale di Venezia','Palio di Siena','Ferragosto summer feast'],language:'Italian',facts:['Has one of the highest numbers of UNESCO sites globally','Coffee culture is deeply ritualistic throughout the country','Italy has 20 distinct regions, each with its own dialect and cuisine'],img:IMG.italy},
+  morocco:{name:'Morocco',tag:'North Africa',overview:'A kingdom of contrasts — Saharan dunes, medieval medinas, Berber mountain villages, Atlantic coastlines, and some of the world\'s most vibrant colours.',attractions:['Chefchaouen Blue City','Sahara Desert Dunes','Fes Medina','Majorelle Garden','Ait Benhaddou'],foods:['Chicken Tagine','Moroccan Mint Tea','Bastilla','Couscous','Harira soup'],traditions:['Gnawa Music Healing','Moussem Festivals','Hammam ritual bathing'],language:'Arabic & Berber (Tamazight)',facts:['The ancient city of Fes has one of the oldest universities, founded in 859 AD','Morocco is a leading exporter of phosphate','Mint tea is always poured from a height — never from near the glass'],img:IMG.morocco},
+  india:{name:'India',tag:'South Asia',overview:'A subcontinent of staggering diversity — 1.4 billion people, 22 official languages, thousands of years of unbroken civilisation, and a food culture that could fill libraries.',attractions:['Taj Mahal','Jaipur Pink City','Kerala Backwaters','Varanasi Ghats','Hampi Ruins'],foods:['Biryani','Butter Chicken','Masala Dosa','Chole Bhature','Pani Puri'],traditions:['Diwali Festival of Lights','Holi Festival of Colours','Pongal harvest celebration'],language:'Hindi, English + 21 scheduled languages',facts:['India produces the most films annually in the world','The game of chess originated in India','India has the largest postal network globally'],img:IMG.india},
+  brazil:{name:'Brazil',tag:'South America',overview:'The land of samba, carnival, and the Amazon — Brazil pulses with energy, colour, and biodiversity on a scale matched by few nations.',attractions:['Christ the Redeemer','Amazon Rainforest','Iguazu Falls','Copacabana Beach','Pantanal Wetlands'],foods:['Feijoada','Churrasco','Açaí Bowl','Pão de Queijo','Brigadeiros'],traditions:['Carnival in Rio','Festa Junina','Capoeira dance-martial art'],language:'Portuguese',facts:['Brazil contains 60% of the Amazon Rainforest','São Paulo is the largest city in the Southern Hemisphere','Brazil has won the FIFA World Cup five times'],img:IMG.brazil},
+  norway:{name:'Norway',tag:'Northern Europe',overview:'Dramatic fjords, midnight suns, and the aurora borealis — Norway is nature at its most theatrical, paired with one of the highest qualities of life on Earth.',attractions:['Geirangerfjord','Northern Lights','Bergen Bryggen','Lofoten Islands','Tromsø'],foods:['Rakfisk','Brunost','Kjøttkaker','Lefse','Smoked Salmon'],traditions:['Constitution Day (17th May)','Friluftsliv (outdoor living philosophy)','Julebord Christmas feast'],language:'Norwegian (Bokmål & Nynorsk)',facts:['Norway has a coastline of over 25,000 km','The Viking Age originated in Scandinavia','Norway once knighted a penguin as a Brigadier'],img:IMG.norway},
+  turkey:{name:'Turkey',tag:'Eurasia',overview:'Straddling two continents, Turkey is a living museum where Byzantine churches echo beside Ottoman mosques, and where breakfast is an all-morning affair.',attractions:['Hagia Sophia','Cappadocia Balloons','Ephesus Ruins','Pamukkale Terraces','Grand Bazaar'],foods:['Kebab','Baklava','Meze','Turkish Delight','Lahmacun'],traditions:['Turkish Tea Culture','Oil Wrestling (Kırkpınar)','Whirling Dervish Ceremony'],language:'Turkish',facts:['Turkey is the top producer of hazelnuts globally','Istanbul is the only city that spans two continents','The Turks introduced coffee to Europe'],img:IMG.turkey},
+  peru:{name:'Peru',tag:'South America',overview:'Home to Machu Picchu, the Nazca Lines, and one of the world\'s most celebrated food scenes — Peru is where ancient meets modern in breathtaking fashion.',attractions:['Machu Picchu','Sacred Valley','Lake Titicaca','Cusco','Nazca Lines'],foods:['Ceviche','Lomo Saltado','Aji de Gallina','Causa','Anticuchos'],traditions:['Inti Raymi Sun Festival','Marinera dance','Pisco Sour culture'],language:'Spanish, Quechua, Aymara',facts:['Peru has over 90 distinct micro-climates','The Nazca Lines are visible only from the air','Peru is the birthplace of the potato — over 3,000 varieties exist'],img:IMG.peru},
+  korea:{name:'South Korea',tag:'East Asia',overview:'K-pop, kimchi, cutting-edge technology, and 5,000 years of dynastic history — South Korea is a cultural powerhouse that punches far above its size.',attractions:['Gyeongbokgung Palace','Jeju Island','DMZ','Bukchon Hanok Village','N Seoul Tower'],foods:['Bibimbap','Kimchi','Korean BBQ','Tteokbokki','Japchae'],traditions:['Seollal (Lunar New Year)','Chuseok (Harvest Festival)','Hanbok wearing traditions'],language:'Korean (한국어)',facts:['South Korea has some of the fastest internet worldwide','Seoul has the world\'s longest-running light festival','Korean skincare is a multi-step cultural ritual'],img:IMG.korea},
+  iceland:{name:'Iceland',tag:'Northern Europe',overview:'The land of fire and ice — glaciers meet volcanoes, geysers erupt beside hot springs, and the Northern Lights dance across one of Earth\'s most pristine landscapes.',attractions:['Blue Lagoon','Golden Circle','Jökulsárlón Glacier Lagoon','Landmannalaugar','Skógafoss'],foods:['Skyr','Lamb Soup','Hákarl','Pylsur','Rye Bread'],traditions:['Jólabókaflóð (Christmas book flood)','Þorrablót midwinter feast','Naming committee traditions'],language:'Icelandic',facts:['Iceland has no mosquitoes','Nearly all energy in Iceland is renewable','Iceland has more books published per capita than any other country'],img:IMG.iceland},
+  greece:{name:'Greece',tag:'Southern Europe',overview:'The cradle of Western civilisation — where democracy was born, philosophy flourished, and the Mediterranean lifestyle was perfected over millennia.',attractions:['Santorini','Acropolis of Athens','Mykonos','Delphi','Meteora Monasteries'],foods:['Moussaka','Souvlaki','Spanakopita','Baklava','Greek Salad'],traditions:['Easter celebrations','Carnival (Apokries)','Name day celebrations'],language:'Greek (Ελληνικά)',facts:['Greece has more archaeological museums than any other country','The Greek alphabet is the basis for the Latin alphabet','Greece has over 6,000 islands'],img:IMG.greece},
+  egypt:{name:'Egypt',tag:'North Africa',overview:'Land of the pharaohs — 5,000 years of civilisation, monumental pyramids, the life-giving Nile, and a food culture that rivals the ancient history.',attractions:['Pyramids of Giza','Luxor Temple','Valley of the Kings','Abu Simbel','Nile River Cruise'],foods:['Koshari','Ful Medames','Molokhia','Shawarma','Kunafa'],traditions:['Ramadan feasts','Sham el-Nessim spring festival','Sufi Mawlid celebrations'],language:'Arabic',facts:['The Great Pyramid was the tallest structure on Earth for 3,800 years','Ancient Egyptians invented toothpaste and paper','The Nile is the longest river in Africa'],img:IMG.egypt},
+  thailand:{name:'Thailand',tag:'Southeast Asia',overview:'The Land of Smiles — golden temples, floating markets, world-class street food, and tropical islands that have enchanted travellers for centuries.',attractions:['Grand Palace','Phi Phi Islands','Chiang Mai Temples','Ayutthaya','Railay Beach'],foods:['Pad Thai','Tom Yum Goong','Green Curry','Mango Sticky Rice','Som Tum'],traditions:['Songkran Water Festival','Loy Krathong lantern festival','Wai greeting ceremony'],language:'Thai',facts:['Thailand is the only Southeast Asian country never colonised','Bangkok\'s full ceremonial name has 168 characters','Thailand is the world\'s largest exporter of rice'],img:IMG.thailand},
+  mexico:{name:'Mexico',tag:'North America',overview:'A kaleidoscope of ancient civilisations, colonial cities, fiery cuisine, and vibrant fiestas — Mexico is colour, flavour, and spirit in every corner.',attractions:['Chichén Itzá','Tulum','Oaxaca','Mexico City','Cenotes of Yucatan'],foods:['Tacos al Pastor','Mole Poblano','Tamales','Pozole','Elote'],traditions:['Día de los Muertos','Guelaguetza Festival','Piñata celebrations'],language:'Spanish',facts:['Mexico City is built on the ruins of the Aztec capital Tenochtitlán','Mexico introduced chocolate, chili, and corn to the world','It has 35 UNESCO World Heritage Sites'],img:IMG.mexico},
+  australia:{name:'Australia',tag:'Oceania',overview:'A continent of extremes — ancient Aboriginal culture, otherworldly outback, pristine coral reefs, and cosmopolitan cities surrounded by untamed wilderness.',attractions:['Great Barrier Reef','Sydney Opera House','Uluru','Great Ocean Road','Daintree Rainforest'],foods:['Meat Pie','Vegemite Toast','Barramundi','Lamingtons','Tim Tams'],traditions:['ANZAC Day','Australia Day','Aboriginal Dreamtime ceremonies'],language:'English',facts:['Australia is the only continent that is also a single country','It has more than 10,000 beaches — enough to visit a new one every day for 27 years','The Great Barrier Reef is visible from space'],img:IMG.australia},
+  spain:{name:'Spain',tag:'Southern Europe',overview:'Flamenco, siestas, tapas, and festivals — Spain is passion distilled into a country, with architecture that spans Roman, Moorish, and modernist masterworks.',attractions:['Sagrada Familia','Alhambra','Plaza Mayor','Ibiza','Camino de Santiago'],foods:['Paella','Tapas','Jamón Ibérico','Churros con Chocolate','Gazpacho'],traditions:['La Tomatina','Running of the Bulls','Flamenco culture'],language:'Spanish',facts:['Spain has 47 UNESCO World Heritage Sites','La Tomatina uses over 150,000 tomatoes annually','Spanish is spoken by over 580 million people worldwide'],img:IMG.spain},
+  kenya:{name:'Kenya',tag:'East Africa',overview:'Safari capital of the world — where the Great Migration thunders across savannah, snow-capped Mount Kenya rises above the equator, and Maasai traditions endure.',attractions:['Maasai Mara','Mount Kenya','Lamu Island','Lake Nakuru','Amboseli National Park'],foods:['Nyama Choma','Ugali','Sukuma Wiki','Mandazi','Pilau'],traditions:['Maasai jumping dance','Lamu Cultural Festival','Kikuyu harvest ceremonies'],language:'Swahili, English',facts:['Kenya is home to the Great Wildebeest Migration','Kenyan runners dominate global marathons','Lake Turkana is the world\'s largest desert lake'],img:IMG.kenya},
+  'new zealand':{name:'New Zealand',tag:'Oceania',overview:'Aotearoa — the land of the long white cloud. Dramatic fjords, volcanic plateaus, Māori heritage, and adventure sports in landscapes that defined Middle-earth.',attractions:['Milford Sound','Hobbiton','Queenstown','Tongariro Crossing','Bay of Islands'],foods:['Hangi','Pavlova','Fish and Chips','Meat Pie','Hokey Pokey Ice Cream'],traditions:['Haka war dance','Matariki Māori New Year','Waitangi Day celebrations'],language:'English, Māori',facts:['New Zealand was the first country to grant women the vote in 1893','It has more sheep than people','Aoraki/Mount Cook is the tallest peak in Australasia'],img:IMG.newzealand},
+  argentina:{name:'Argentina',tag:'South America',overview:'Tango, steak, Malbec wine, and Patagonian wilderness — Argentina stretches from subtropical north to glacial south across an extraordinary range of landscapes.',attractions:['Patagonia','Iguazu Falls','Buenos Aires','Mendoza Vineyards','Perito Moreno Glacier'],foods:['Asado','Empanadas','Dulce de Leche','Choripán','Alfajores'],traditions:['Tango culture','Gaucho horsemanship','Mate tea sharing ritual'],language:'Spanish',facts:['Argentina has the widest avenue in the world — Avenida 9 de Julio','Patagonia has some of the cleanest air on Earth','Argentina has won the FIFA World Cup three times'],img:IMG.argentina},
+  vietnam:{name:'Vietnam',tag:'Southeast Asia',overview:'From Ha Long Bay\'s limestone pillars to Saigon\'s buzzing streets — Vietnam is a land of resilient beauty, ancient temples, and one of the world\'s most exciting food scenes.',attractions:['Ha Long Bay','Hoi An','Sapa Rice Terraces','Cu Chi Tunnels','Phong Nha Caves'],foods:['Pho','Banh Mi','Spring Rolls','Bun Cha','Cao Lau'],traditions:['Tet Lunar New Year','Mid-Autumn Festival','Water puppet theatre'],language:'Vietnamese',facts:['Vietnam is the second-largest coffee exporter in the world','Motorbikes outnumber cars 45 to 1','Ha Long Bay has nearly 2,000 limestone islands'],img:IMG.vietnam},
+  portugal:{name:'Portugal',tag:'Southern Europe',overview:'Sun-drenched coastlines, medieval castles, azulejo-tiled streets, and the haunting sound of Fado — Portugal is Europe\'s most underrated gem.',attractions:['Lisbon','Porto','Sintra','Algarve','Azores'],foods:['Pastel de Nata','Bacalhau','Francesinha','Caldo Verde','Bifana'],traditions:['Fado music tradition','Festa de São João','Carnival of Torres Vedras'],language:'Portuguese',facts:['Portugal is the oldest country in Europe with the same borders since 1139','Lisbon is older than Rome','Portugal introduced tempura to Japan'],img:IMG.portugal},
+  switzerland:{name:'Switzerland',tag:'Central Europe',overview:'Alpine perfection — chocolate, watches, pristine lakes, and mountain railways through landscapes so beautiful they look engineered for postcards.',attractions:['Matterhorn','Lucerne','Interlaken','Jungfraujoch','Lake Geneva'],foods:['Fondue','Raclette','Rösti','Swiss Chocolate','Zürcher Geschnetzeltes'],traditions:['Fasnacht Carnival','Alpine horn blowing','Swiss National Day bonfires'],language:'German, French, Italian, Romansh',facts:['Switzerland has four official languages','It has been neutral since 1815','Swiss trains run with 99.5% punctuality'],img:IMG.switzerland},
+  colombia:{name:'Colombia',tag:'South America',overview:'From the colonial charm of Cartagena to the coffee highlands and Amazon jungle — Colombia is South America\'s most diverse and resurgent destination.',attractions:['Cartagena','Medellín','Tayrona Park','Coffee Triangle','Caño Cristales'],foods:['Bandeja Paisa','Arepas','Empanadas','Sancocho','Ajiaco'],traditions:['Carnival de Barranquilla','Flower Festival of Medellín','Vallenato music culture'],language:'Spanish',facts:['Colombia is the only South American country with both Pacific and Atlantic coastlines','It produces the most emeralds in the world','Colombia has more bird species than any other country'],img:IMG.colombia},
+};
+
+const moods = [
+  {icon:'🧗',label:'Adventure',sub:'Extreme & thrilling',img:IMG.adventure,
+    destinations:[
+      {name:'Queenstown, New Zealand',desc:'Bungee jumping, skydiving, and jet boating in the adventure capital of the world.',img:IMG.queenstown,perfect:'Adrenaline seekers, extreme sports lovers, and thrill-chasers',bestTime:'October–April (Southern Hemisphere summer)',tip:'Book the Nevis Bungy — 134m freefall over a canyon, not for the faint-hearted.'},
+      {name:'Interlaken, Switzerland',desc:'Paragliding over the Alps, canyoning through gorges, and glacier trekking.',img:IMG.interlaken,perfect:'Mountain enthusiasts, hikers, and skydivers',bestTime:'June–September for summer sports, December–March for skiing',tip:'Take the Jungfraujoch railway to the "Top of Europe" at 3,454m.'},
+      {name:'Cusco, Peru',desc:'Gateway to Machu Picchu, the Inca Trail, and high-altitude adventures.',img:IMG.peru,perfect:'History buffs, trekkers, and altitude adventurers',bestTime:'May–September (dry season)',tip:'Spend 2 days in Cusco acclimatising to the altitude before the Inca Trail.'}
+    ]},
+  {icon:'🌊',label:'Relaxation',sub:'Calm & restorative',img:IMG.relax,
+    destinations:[
+      {name:'Maldives',desc:'Overwater bungalows, crystal lagoons, and underwater spas for total serenity.',img:IMG.maldives,perfect:'Honeymooners, couples, and anyone needing a digital detox',bestTime:'November–April (dry monsoon season)',tip:'Request a sunset-facing water villa — the golden hour views are unmatched.'},
+      {name:'Bali, Indonesia',desc:'Rice terraces, temple ceremonies, and holistic wellness retreats.',img:IMG.bali,perfect:'Yoga practitioners, wellness seekers, and culture lovers',bestTime:'April–October (dry season)',tip:'Visit Tirta Empul temple for a traditional Balinese water purification ritual.'},
+      {name:'Santorini, Greece',desc:'Sunset caldera views, thermal springs, and Mediterranean tranquility.',img:IMG.santorini,perfect:'Romantic travellers, photographers, and wine lovers',bestTime:'April–May or September–October (fewer crowds, warm weather)',tip:'Skip Oia for sunset — Imerovigli has the same view without the crowds.'}
+    ]},
+  {icon:'🏛️',label:'History',sub:'Ancient & timeless',img:IMG.history,
+    destinations:[
+      {name:'Rome, Italy',desc:'The Colosseum, the Forum, and 2,700 years of layered history.',img:IMG.rome,perfect:'History lovers, architecture enthusiasts, and foodies',bestTime:'March–May or September–November (mild weather, manageable crowds)',tip:'Visit the Colosseum at opening time and go straight to the upper tiers for the best views.'},
+      {name:'Athens, Greece',desc:'The Acropolis, Agora, and the birthplace of democracy.',img:IMG.athens,perfect:'Philosophy enthusiasts, classical history buffs, and students',bestTime:'April–June or September–October',tip:'Climb Filopappou Hill at golden hour for the best Acropolis photograph in the world.'},
+      {name:'Kyoto, Japan',desc:'Over 2,000 temples and shrines in the ancient imperial capital.',img:IMG.kyoto,perfect:'Cultural travellers, photographers, and tea ceremony seekers',bestTime:'March–April (cherry blossoms) or November (autumn foliage)',tip:'Visit Fushimi Inari before 7am — you\'ll have the iconic torii gates entirely to yourself.'}
+    ]},
+  {icon:'🍜',label:'Food',sub:'Flavors of the world',img:IMG.foodm,
+    destinations:[
+      {name:'Tokyo, Japan',desc:'More Michelin stars than any city — from ramen stalls to kaiseki temples.',img:IMG.tokyo,perfect:'Foodies, culinary adventurers, and ramen obsessives',bestTime:'March–May or October–November',tip:'Skip tourist areas — head to Yurakucho under the train tracks for the best yakitori in Tokyo.'},
+      {name:'Istanbul, Turkey',desc:'Kebabs, baklava, spice bazaars, and tea-fuelled street food culture.',img:IMG.istanbul,perfect:'Street food lovers, spice enthusiasts, and tea addicts',bestTime:'April–May or September–November',tip:'Cross to the Asian side for breakfast at Çiya Sofrası — locals call it the best in Istanbul.'},
+      {name:'Lima, Peru',desc:'The gastronomic capital of South America — ceviche, causa, and fusion cuisine.',img:IMG.lima,perfect:'Culinary travellers, ceviche lovers, and Pisco enthusiasts',bestTime:'December–April (summer)',tip:'Book Central by Virgilio Martínez months ahead — it\'s regularly ranked among the world\'s best.'}
+    ]},
+  {icon:'🎨',label:'Art',sub:'Creative & inspired',img:IMG.artm,
+    destinations:[
+      {name:'Florence, Italy',desc:'The Renaissance lives here — Uffizi, Duomo, and Michelangelo at every turn.',img:IMG.florence,perfect:'Art lovers, Renaissance students, and gallery wanderers',bestTime:'March–May or September–October',tip:'Book the Uffizi\'s early morning slot — stand alone with Botticelli\'s Birth of Venus.'},
+      {name:'Marrakech, Morocco',desc:'Zellige mosaics, leather tanning, and vibrant souks of artisan craft.',img:IMG.marrakech,perfect:'Design lovers, craft enthusiasts, and colour seekers',bestTime:'March–May or September–November',tip:'Visit the dye pits in the Chouara Tannery — bring mint to hold under your nose.'},
+      {name:'Seoul, South Korea',desc:'K-culture, contemporary galleries, and centuries of traditional art.',img:IMG.seoul,perfect:'Contemporary art lovers, K-culture fans, and designers',bestTime:'March–May (spring) or September–November (autumn)',tip:'Explore Ihwa Mural Village — an entire hillside neighbourhood covered in street art.'}
+    ]},
+  {icon:'🌿',label:'Nature',sub:'Wild & unspoiled',img:IMG.naturem,
+    destinations:[
+      {name:'Patagonia, Argentina',desc:'Glaciers, granite peaks, and infinite wilderness at the edge of the world.',img:IMG.patagonia,perfect:'Hikers, wildlife lovers, and solitude seekers',bestTime:'October–April (Southern Hemisphere summer)',tip:'Hike the W Trek in Torres del Paine — 5 days through the most dramatic landscapes on Earth.'},
+      {name:'Norwegian Fjords',desc:'Dramatic cliffs, waterfalls, and the Northern Lights reflected in still waters.',img:IMG.fjords,perfect:'Nature photographers, kayakers, and Northern Lights chasers',bestTime:'May–September for fjords, October–March for aurora',tip:'Kayak through Nærøyfjord at dawn — UNESCO-listed and utterly silent.'},
+      {name:'Amazon Rainforest, Brazil',desc:'The lungs of the Earth — biodiversity beyond imagination.',img:IMG.amazon,perfect:'Wildlife enthusiasts, eco-travellers, and birders',bestTime:'June–November (dry season — easier trails)',tip:'Stay at a jungle lodge near Manaus and go on a night safari — 80% of the Amazon is nocturnal.'}
+    ]},
+];
+
+const colorWorlds = [
+  {name:'Blue Worlds',sub:'14 destinations',img:IMG.blue,destinations:['Santorini, Greece','Chefchaouen, Morocco','Blue Lagoon, Iceland','Great Barrier Reef, Australia','Maldives','Ha Long Bay, Vietnam','Jodhpur, India','Lake Bled, Slovenia','Capri, Italy','Blue Grotto, Malta','Zakynthos, Greece','Phi Phi Islands, Thailand','Bora Bora, French Polynesia','Plitvice Lakes, Croatia']},
+  {name:'Green Worlds',sub:'11 destinations',img:IMG.green,destinations:['Amazon Rainforest, Brazil','Bali Rice Terraces, Indonesia','Scottish Highlands, UK','Sapa, Vietnam','Azores, Portugal','Daintree, Australia','Lake District, England','Black Forest, Germany','Munnar, India','Monteverde, Costa Rica','Fiordland, New Zealand']},
+  {name:'Golden Worlds',sub:'9 destinations',img:IMG.golden,destinations:['Sahara Desert, Morocco','Rajasthan, India','Tuscany, Italy','Bagan, Myanmar','Wadi Rum, Jordan','Monument Valley, USA','Namib Desert, Namibia','Golden Temple, India','Cappadocia, Turkey']},
+  {name:'White Worlds',sub:'7 destinations',img:IMG.white,destinations:['Salar de Uyuni, Bolivia','Antarctica','Swiss Alps, Switzerland','Pamukkale, Turkey','Lapland, Finland','Jökulsárlón, Iceland','Tromsø, Norway']},
+  {name:'Black Worlds',sub:'6 destinations',img:IMG.black,destinations:['Black Sand Beach, Iceland','Lanzarote, Spain','Santorini Black Beach, Greece','Lava Fields, Hawaii','Tenerife, Canary Islands','Ha Long Bay Caves, Vietnam']},
+];
+
+const pricingPlans = [
+  {name:'Starter',price:'₹99',period:'/month',featured:false,badge:'',
+    features:['5 country deep dives','Basic search','Gallery access','Community read access'],
+    disabled:['Unlimited explorations','Mood-based discovery','Collection access','Priority support']},
+  {name:'Explorer',price:'₹199',period:'/month',featured:true,badge:'Most Popular',
+    features:['Unlimited country deep dives','Full search engine','Gallery + Collections','Mood & Color explorer','Community participation','Journal full access'],
+    disabled:['Priority support']},
+  {name:'Voyager',price:'₹999',period:'/year',featured:false,badge:'Best Value',
+    features:['Everything in Explorer','Priority support','Early access to features','Exclusive content','Save ₹1,389/year','Founding member badge'],
+    disabled:[]},
+];
+
+// ====== RENDER ======
+function renderMilestones() {
+  document.getElementById('milestoneGrid').innerHTML = milestones.map(m => `
+    <div class="milestone-card">
+      <div class="ms-icon">${m.icon}</div>
+      <div class="ms-num">${m.num}</div>
+      <div class="ms-label">${m.label}</div>
+    </div>`).join('');
+}
+
+function renderServices() {
+  document.getElementById('servicesGrid').innerHTML = services.map(s => `
+    <div class="svc-card">
+      <span class="svc-icon">${s.icon}</span>
+      <div class="svc-num">Service ${s.num}</div>
+      <h3 class="svc-title">${s.title}</h3>
+      <p class="svc-desc">${s.desc}</p>
+      <ul class="svc-features">${s.features.map(f => `<li>${f}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+function renderCountries() {
+  document.getElementById('countryGrid').innerHTML = countries.map((c, i) => `
+    <div class="country-card" data-idx="${i}">
+      <img class="cc-img" src="${c.img}" alt="${c.name}" loading="lazy">
+      <div class="cc-info">
+        <div class="cc-flag">${c.flag}</div>
+        <div class="cc-name">${c.name}</div>
+        <div class="cc-region">${c.region}</div>
+      </div>
+      ${!ATLAS.premium && ATLAS.used >= ATLAS.maxFree ? '<div class="cc-lock">🔒</div>' : ''}
+    </div>`).join('');
+
+  document.querySelectorAll('.country-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const idx = parseInt(card.dataset.idx);
+      if (!ATLAS.canExplore() && !ATLAS.premium) { showPaywall(); return; }
+      if (ATLAS.recordExploration()) openModal(countries[idx]);
+    });
+  });
+}
+
+function renderCollections() {
+  document.getElementById('collGrid').innerHTML = collections.map((c, i) => `
+    <div class="coll-card" data-idx="${i}">
+      <img src="${c.img}" alt="${c.title}" loading="lazy">
+      <div class="coll-overlay">
+        <span class="coll-num">Collection ${c.num}</span>
+        <h3 class="coll-title">${c.title}</h3>
+        <p class="coll-desc">${c.desc}</p>
+        <button class="btn-read">Read More</button>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.coll-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const idx = parseInt(card.dataset.idx);
+      if (!ATLAS.canExplore() && !ATLAS.premium) { showPaywall(); return; }
+      if (ATLAS.recordExploration()) openCollectionModal(collections[idx]);
+    });
+  });
+}
+
+function renderGallery(filter = 'All') {
+  const items = filter === 'All' ? galleryItems : galleryItems.filter(i => i.cat === filter);
+  document.getElementById('masonryGrid').innerHTML = items.map((item, i) => `
+    <div class="m-item" data-idx="${i}" data-cat="${item.cat}" data-title="${item.title}" data-img="${item.img}">
+      <img src="${item.img}" alt="${item.title}" loading="lazy">
+      <div class="m-cap">
+        <span class="m-cap-tag">${item.cat}</span>
+        <div class="m-cap-title">${item.title}</div>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.m-item').forEach(item => {
+    item.addEventListener('click', () => {
+      openLightbox(item.dataset.img, item.dataset.title, item.dataset.cat);
+    });
+  });
+}
+
+function renderTabs() {
+  document.getElementById('gTabs').innerHTML = galleryCategories.map((c, i) => `
+    <button class="gtab${i === 0 ? ' active' : ''}" data-cat="${c}">${c}</button>`).join('');
+
+  document.querySelectorAll('.gtab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.gtab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderGallery(tab.dataset.cat);
+    });
+  });
+}
+
+function renderJournal() {
+  const feat = journalArticles.find(a => a.featured);
+  const rest = journalArticles.filter(a => !a.featured);
+  document.getElementById('journalGrid').innerHTML = `
+    <div class="j-feat" onclick="showToast('${feat.title}', 'Full article coming soon. Stay tuned for our editorial launch!')">
+      <img src="${feat.img}" alt="${feat.title}" loading="lazy">
+      <div class="j-feat-body">
+        <p class="j-cat">${feat.cat}</p>
+        <h3 class="j-title">${feat.title}</h3>
+        <p class="j-meta">${feat.meta}</p>
+        <p class="j-excerpt">${feat.excerpt}</p>
+      </div>
+    </div>
+    <div class="j-side">${rest.map(a => `
+      <div class="j-small" onclick="showToast('${a.title}', 'Full article coming soon. Stay tuned for our editorial launch!')">
+        <img src="${a.img}" alt="${a.title}" loading="lazy">
+        <div>
+          <div class="j-cat" style="font-size:.58rem;">${a.cat}</div>
+          <div class="js-title">${a.title}</div>
+          <div class="js-meta">${a.meta}</div>
+        </div>
+      </div>`).join('')}</div>`;
+}
+
+function renderCommunity() {
+  document.getElementById('commCards').innerHTML = commData.map(c => `
+    <div class="cc-card">
+      <img src="${c.img}" alt="${c.title}" loading="lazy">
+      <div class="cc-body">
+        <div class="cc-author">${c.name}</div>
+        <div class="cc-card-title">${c.title}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderPeace() {
+  document.getElementById('peaceCards').innerHTML = peaceData.map(p => `
+    <div class="pc">
+      <div class="pc-emoji">${p.emoji}</div>
+      <div class="pc-title">${p.title}</div>
+      <p class="pc-text">${p.text}</p>
+    </div>`).join('');
+}
+
+function renderMoods() {
+  document.getElementById('moodGrid').innerHTML = moods.map((m, i) => `
+    <div class="mood-card" data-idx="${i}">
+      <img src="${m.img}" alt="${m.label}" loading="lazy">
+      <div class="mood-overlay">
+        <div class="mood-icon">${m.icon}</div>
+        <div class="mood-label">${m.label}</div>
+        <div class="mood-sub">${m.sub}</div>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.mood-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const idx = parseInt(card.dataset.idx);
+      const mood = moods[idx];
+      if (!ATLAS.canExplore() && !ATLAS.premium) { showPaywall(); return; }
+      if (ATLAS.recordExploration()) showMoodResults(mood);
+    });
+  });
+}
+
+function showMoodResults(mood) {
+  const container = document.getElementById('moodResults');
+  container.innerHTML = `
+    <div class="mood-results-title">${mood.icon} ${mood.label} Destinations</div>
+    <div class="mood-dest-grid">
+      ${mood.destinations.map((d, i) => `
+        <div class="mood-dest" data-midx="${i}">
+          <img src="${d.img}" alt="${d.name}" loading="lazy">
+          <div class="mood-dest-body">
+            <div class="mood-dest-name">${d.name}</div>
+            <div class="mood-dest-desc">${d.desc}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  container.classList.add('show');
+
+  container.querySelectorAll('.mood-dest').forEach(card => {
+    card.addEventListener('click', () => {
+      const d = mood.destinations[parseInt(card.dataset.midx)];
+      document.getElementById('mImg').src = d.img;
+      document.getElementById('mBody').innerHTML = `
+        <div class="modal-country">${mood.icon} ${d.name}</div>
+        <div class="modal-grid">
+          <div style="grid-column:1/-1"><div class="mi-label">Mood</div><div class="mi-val">${mood.label} — ${mood.sub}</div></div>
+          <div style="grid-column:1/-1"><div class="mi-label">Why Visit</div><div class="mi-val">${d.desc}</div></div>
+          <div style="grid-column:1/-1"><div class="mi-label">Perfect For</div><div class="mi-val">${d.perfect || 'Solo travellers, couples, and anyone seeking ' + mood.label.toLowerCase() + ' experiences'}</div></div>
+          <div style="grid-column:1/-1"><div class="mi-label">Best Time</div><div class="mi-val">${d.bestTime || 'Year-round — check local seasons for optimal weather'}</div></div>
+          <div style="grid-column:1/-1"><div class="mi-label">Insider Tip</div><div class="mi-val">${d.tip || 'Book early, travel slow, and connect with locals for authentic experiences.'}</div></div>
+        </div>`;
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderColors() {
+  document.getElementById('colorGrid').innerHTML = colorWorlds.map((c, i) => `
+    <div class="cw" data-cidx="${i}">
+      <img src="${c.img}" alt="${c.name}" loading="lazy">
+      <div class="cw-overlay">
+        <div class="cw-name">${c.name}</div>
+        <div class="cw-sub">${c.sub}</div>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.cw').forEach(el => {
+    el.addEventListener('click', () => {
+      const c = colorWorlds[parseInt(el.dataset.cidx)];
+      document.getElementById('mImg').src = c.img;
+      document.getElementById('mBody').innerHTML = `
+        <div class="coll-modal-title">${c.name}</div>
+        <div style="font-size:.88rem;color:var(--light-text);margin-bottom:1.5rem;">${c.sub} — destinations defined by this colour palette</div>
+        <div class="coll-item-list">
+          ${c.destinations.map((d, i) => `
+            <div class="coll-item">
+              <div class="coll-item-num">${i + 1}</div>
+              <div><div class="coll-item-name">${d}</div></div>
+            </div>`).join('')}
+        </div>`;
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+}
+
+function renderPricing() {
+  document.getElementById('pricingGrid').innerHTML = pricingPlans.map((p, i) => `
+    <div class="price-card${p.featured ? ' featured' : ''}">
+      ${p.badge ? `<div class="price-badge">${p.badge}</div>` : ''}
+      <div class="price-name">${p.name}</div>
+      <div class="price-amount">${p.price}</div>
+      <div class="price-period">${p.period}</div>
+      <ul class="price-features">
+        ${p.features.map(f => `<li>${f}</li>`).join('')}
+        ${p.disabled.map(f => `<li class="disabled">${f}</li>`).join('')}
+      </ul>
+      <button class="btn-price" onclick="${ATLAS.premium ? '' : `ATLAS.selectedPlan=${i};showPaywall();setTimeout(goToPayment,100)`}">${ATLAS.premium ? '✓ Active' : 'Get Started'}</button>
+    </div>`).join('');
+}
+
+// ====== INTERACTIONS ======
+function openModal(c) {
+  document.getElementById('mImg').src = c.img;
+  document.getElementById('mBody').innerHTML = `
+    <div class="modal-country">${c.flag} ${c.name}</div>
+    <div class="modal-grid">
+      <div><div class="mi-label">Capital</div><div class="mi-val">${c.capital}</div></div>
+      <div><div class="mi-label">Language</div><div class="mi-val">${c.language}</div></div>
+      <div><div class="mi-label">Currency</div><div class="mi-val">${c.currency}</div></div>
+      <div><div class="mi-label">Region</div><div class="mi-val">${c.region}</div></div>
+      <div style="grid-column:1/-1"><div class="mi-label">Famous Foods</div><div class="mi-val">${c.food}</div></div>
+      <div style="grid-column:1/-1"><div class="mi-label">Popular Attractions</div><div class="mi-val">${c.attractions}</div></div>
+      <div style="grid-column:1/-1"><div class="mi-label">Interesting Fact</div><div class="mi-val">${c.fact}</div></div>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function openCollectionModal(coll) {
+  document.getElementById('mImg').src = coll.img;
+  document.getElementById('mBody').innerHTML = `
+    <div class="coll-modal-body" style="padding:0;">
+      <div class="coll-modal-title">${coll.title}</div>
+      <div class="coll-modal-desc">${coll.desc}</div>
+      <div class="coll-item-list">
+        ${coll.items.map((item, i) => `
+          <div class="coll-item">
+            <div class="coll-item-num">${i + 1}</div>
+            <div>
+              <div class="coll-item-name">${item.name}</div>
+              <div class="coll-item-loc">${item.loc}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function openLightbox(src, title, cat) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lbTitle').textContent = title;
+  document.getElementById('lbTag').textContent = cat;
+  document.getElementById('lightboxOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightboxOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function doSearch() {
+  const q = document.getElementById('heroSearch').value.toLowerCase().trim();
+  if (!q) { showToast('Search', 'Please enter a country name to search.'); return; }
+
+  if (!ATLAS.canExplore() && !ATLAS.premium) { showPaywall(); return; }
+
+  const match = Object.keys(searchData).find(k => q.includes(k));
+  if (!match) {
+    const suggestion = Object.keys(searchData).join(', ');
+    showToast('No Results', `Try searching for: ${suggestion}`);
+    return;
+  }
+
+  if (!ATLAS.recordExploration()) return;
+
+  const d = searchData[match];
+  document.getElementById('panel-content').innerHTML = `
+    <p class="p-tag">${d.tag}</p>
+    <div class="p-name">${d.name}</div>
+    <img class="p-img" src="${d.img}" alt="${d.name}" loading="lazy">
+    <div class="p-sec">Overview</div><p class="p-txt">${d.overview}</p>
+    <div class="p-sec">Popular Attractions</div>
+    <div class="p-tags">${d.attractions.map(a => `<span class="ptag">${a}</span>`).join('')}</div>
+    <div class="p-sec">Famous Dishes</div>
+    <div class="p-tags">${d.foods.map(f => `<span class="ptag" style="background:var(--teal)">${f}</span>`).join('')}</div>
+    <div class="p-sec">Local Traditions</div><p class="p-txt">${d.traditions.join(' · ')}</p>
+    <div class="p-sec">Language</div><p class="p-txt">${d.language}</p>
+    <div class="p-sec">Fun Facts</div>${d.facts.map(f => `<p class="p-txt" style="margin-bottom:.5rem">• ${f}</p>`).join('')}`;
+  const panel = document.getElementById('spanel');
+  panel.style.display = 'block';
+  setTimeout(() => panel.classList.add('open'), 10);
+}
+
+function closePanel() {
+  const p = document.getElementById('spanel');
+  p.classList.remove('open');
+  setTimeout(() => p.style.display = 'none', 500);
+}
+
+function randomDiscover() {
+  if (!ATLAS.canExplore() && !ATLAS.premium) { showPaywall(); return; }
+  if (!ATLAS.recordExploration()) return;
+
+  const d = discoveries[Math.floor(Math.random() * discoveries.length)];
+  const r = document.getElementById('discoResult');
+  r.innerHTML = `
+    <img class="disco-img" src="${d.img}" alt="${d.country}" loading="lazy">
+    <div class="disco-body">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--ocean);margin-bottom:1rem;">${d.country}</div>
+      <div class="disco-grid">
+        <div><div class="di-label">🍽 Discover This Food</div><div class="di-val">${d.food}</div></div>
+        <div><div class="di-label">🎭 Culture Highlight</div><div class="di-val">${d.culture}</div></div>
+        <div><div class="di-label">💼 Unusual Career</div><div class="di-val">${d.career}</div></div>
+        <div><div class="di-label">🎊 Local Tradition</div><div class="di-val">${d.tradition}</div></div>
+      </div>
+    </div>`;
+  r.classList.add('show');
+}
+
+function showFact() {
+  const f = facts[Math.floor(Math.random() * facts.length)];
+  const el = document.getElementById('factText');
+  el.style.animation = 'none'; el.offsetHeight; el.style.animation = 'fadeIn .5s';
+  el.textContent = `"${f}"`;
+}
+
+// ====== SCROLL REVEAL ======
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: .1, rootMargin: '0px 0px -50px 0px' });
+
+// ====== NAV SCROLL ======
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ====== CURSOR ======
+const cur = document.getElementById('cursor');
+const curR = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cur.style.transform = `translate(${e.clientX - 5}px,${e.clientY - 5}px)`;
+  curR.style.transform = `translate(${e.clientX - 20}px,${e.clientY - 20}px)`;
+});
+
+// ====== EVENT LISTENERS ======
+function scroll2(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+document.getElementById('hamburger').addEventListener('click', () => document.getElementById('mobMenu').classList.add('open'));
+function closeMob() { document.getElementById('mobMenu').classList.remove('open'); }
+
+document.getElementById('heroSearch').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+document.getElementById('lightboxOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('lightboxOverlay') || e.target === document.getElementById('lightboxImg')) closeLightbox();
+});
+document.getElementById('paywallOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('paywallOverlay')) closePaywall();
+});
+
+// Form buttons
+document.getElementById('submitDiscoveryBtn').addEventListener('click', () => {
+  showToast('Discovery Submitted! 🌍', 'Thank you for sharing. Our editorial team will review your submission.');
+});
+document.getElementById('sendMsgBtn').addEventListener('click', () => {
+  showToast('Message Sent! 📬', 'We\'ll get back to you within 24 hours.');
+});
+document.getElementById('nlBtn').addEventListener('click', () => {
+  const email = document.getElementById('nlEmail').value;
+  if (email && email.includes('@')) {
+    showToast('Subscribed! 🌍', 'Welcome to the ATLAS newsletter. Your first issue arrives this week.');
+    document.getElementById('nlEmail').value = '';
+  } else {
+    showToast('Invalid Email', 'Please enter a valid email address.');
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeLightbox();
+    closePaywall();
+    closePanel();
+  }
+});
+
+// ====== INIT ======
+ATLAS.init();
+renderMilestones();
+renderServices();
+renderCountries();
+renderCollections();
+renderTabs();
+renderGallery();
+renderJournal();
+renderCommunity();
+renderPeace();
+renderMoods();
+renderColors();
+renderPricing();
+setTimeout(() => { document.querySelectorAll('.reveal').forEach(el => obs.observe(el)); }, 200);
+</script>
+</body>
+</html>
